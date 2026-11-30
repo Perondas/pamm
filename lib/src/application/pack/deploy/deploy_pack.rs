@@ -37,21 +37,16 @@ impl ServerRepoHandle {
             symlink_path
         );
 
-        // The server has every addon in the repo, workshop addons included.
-        let resolved_addons = self
+        // We still need the optionals keys
+        let addons_including_optionals = self
             .get_active_addons(pack_name, true)
             .await?
             .iter()
             .map(|addon| addon.repo_rel_path())
             .collect::<Vec<_>>();
 
-        debug!(
-            "Resolved addons for pack '{}': {:?}",
-            pack_name, resolved_addons
-        );
-
         let mut keys = Vec::new();
-        for addon in &resolved_addons {
+        for addon in &addons_including_optionals {
             keys.extend(get_path_to_keys(addon).await?);
         }
 
@@ -60,6 +55,19 @@ impl ServerRepoHandle {
         debug!(
             "Symlinked keys for pack '{}' to server directory at {:?}",
             pack_name, server_dir
+        );
+
+        // The server has every addon in the repo, workshop addons included.
+        let resolved_addons = self
+            .get_active_addons(pack_name, false)
+            .await?
+            .iter()
+            .map(|addon| addon.repo_rel_path())
+            .collect::<Vec<_>>();
+
+        debug!(
+            "Resolved addons for pack '{}': {:?}",
+            pack_name, resolved_addons
         );
 
         let mut addon_paths = resolved_addons
