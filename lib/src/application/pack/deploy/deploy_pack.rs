@@ -6,6 +6,7 @@ use crate::application::repo::server::missions::ResolveMissions;
 use crate::infrastructure::fs::files::util::clean_path::canonicalize_and_clean_path;
 use crate::infrastructure::fs::files::util::path_checks::is_file;
 use crate::infrastructure::fs::files::util::symlink::create_or_recreate_symlink;
+use crate::support::collect_packs::collect_all_addons;
 use anyhow::{Context, anyhow, ensure};
 use log::{debug, warn};
 use run_script::ScriptOptions;
@@ -38,10 +39,9 @@ impl ServerRepoHandle {
         );
 
         // We still need the optionals keys
-        let addons_including_optionals = self
-            .get_active_addons(pack_name, true)
+        let addons_including_optionals = collect_all_addons(self, pack_name)
             .await?
-            .iter()
+            .into_iter()
             .map(|addon| addon.repo_rel_path())
             .collect::<Vec<_>>();
 
