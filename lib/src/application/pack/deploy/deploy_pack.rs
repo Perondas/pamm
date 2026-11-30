@@ -39,7 +39,7 @@ impl ServerRepoHandle {
 
         // The server has every addon in the repo, workshop addons included.
         let resolved_addons = self
-            .get_active_addons(pack_name, false)
+            .get_active_addons(pack_name, true)
             .await?
             .iter()
             .map(|addon| addon.repo_rel_path())
