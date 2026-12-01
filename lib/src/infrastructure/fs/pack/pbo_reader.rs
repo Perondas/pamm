@@ -56,7 +56,8 @@ impl IndexNode {
         // Header len + blob + padding + checksum
         let computed_len: u64 = (handle.blob_start)
             + parts.iter().map(|p| p.length as u64).sum::<u64>()
-            + PBO_CHECKSUM_LEN + 1;
+            + PBO_CHECKSUM_LEN
+            + 1;
 
         ensure!(
             computed_len == handle.length,
