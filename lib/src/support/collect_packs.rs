@@ -1,5 +1,4 @@
 use crate::application::pack::read::get_pack::GetPack;
-use crate::domain::addon::PackAddon;
 
 /// Collects all packs in the chain of the given pack, including the pack itself and all its parents.
 #[cfg(any(feature = "client", feature = "deploy"))]
@@ -14,7 +13,7 @@ pub async fn collect_pack_names(
 pub async fn collect_all_addons(
     handle: &impl GetPack,
     pack_name: &str,
-) -> anyhow::Result<Vec<PackAddon>> {
+) -> anyhow::Result<Vec<crate::domain::addon::PackAddon>> {
     Ok(walk_packs(handle, pack_name, |handle, name| async move {
         Ok(handle
             .get_pack(&name)
