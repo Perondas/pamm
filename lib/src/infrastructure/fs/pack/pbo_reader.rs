@@ -32,6 +32,9 @@ impl IndexNode {
             offset += file.size as u64;
         }
 
+        // Skip past the padding bit
+        handle.handle.seek_relative(1)?;
+
         // Skip past the checksum
         handle.handle.seek_relative(PBO_CHECKSUM_LEN as i64)?;
 
@@ -50,10 +53,10 @@ impl IndexNode {
         pbo_hasher.update(file_name.as_bytes());
         let pbo_checksum = pbo_hasher.finalize().as_bytes().to_vec();
 
-        // Header len + 1 + blob + checksum
+        // Header len + blob + padding + checksum
         let computed_len: u64 = (handle.blob_start)
             + parts.iter().map(|p| p.length as u64).sum::<u64>()
-            + PBO_CHECKSUM_LEN;
+            + PBO_CHECKSUM_LEN + 1;
 
         ensure!(
             computed_len == handle.length,
