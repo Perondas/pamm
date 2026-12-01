@@ -9,6 +9,24 @@ pub async fn collect_pack_names(
     walk_packs(handle, pack_name, |_, name| async move { Ok(name) }).await
 }
 
+#[cfg(feature = "deploy")]
+pub async fn collect_all_addons(
+    handle: &impl GetPack,
+    pack_name: &str,
+) -> anyhow::Result<Vec<crate::domain::addon::PackAddon>> {
+    Ok(walk_packs(handle, pack_name, |handle, name| async move {
+        Ok(handle
+            .get_pack(&name)
+            .await?
+            .all_addons()
+            .collect::<Vec<_>>())
+    })
+    .await?
+    .into_iter()
+    .flatten()
+    .collect())
+}
+
 /// Visits the given pack and all its ancestors, awaiting `action` with the
 /// handle and the name of each.
 ///

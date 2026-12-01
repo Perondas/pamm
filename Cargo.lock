@@ -201,9 +201,9 @@ checksum = "2af50177e190e07a26ab74f8b1efbfe2ef87da2116221318cb1c2e82baf7de06"
 
 [[package]]
 name = "bi_fs_rs"
-version = "1.0.1"
+version = "1.0.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "da50a136b81be79cd3abc5c8f996f99d2a3dceaae9316591bd58bcdcd30c3e54"
+checksum = "8574063535fde496d29bedef0c6de2d1b5550f3eb0174e2cc376a41da6f01fc7"
 dependencies = [
  "anyhow",
  "binrw",
