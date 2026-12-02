@@ -129,6 +129,9 @@ impl<P: DownloadReporter> RemotePatcher<P> {
                     }
                 }
 
+                // Padding bit (important!)
+                temp_file.write_all(&[0]).await?;
+
                 let checksum_data = parts
                     .next_part()
                     .await
