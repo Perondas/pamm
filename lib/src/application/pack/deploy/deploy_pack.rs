@@ -3,13 +3,14 @@ use crate::application::pack::read::get_pack::GetPack;
 use crate::application::pack::read::get_repo_info::GetRepoInfo;
 use crate::application::repo::server::ServerRepoHandle;
 use crate::application::repo::server::missions::ResolveMissions;
-use crate::infrastructure::fs::files::util::clean_path::canonicalize_and_clean_path;
 use crate::infrastructure::fs::files::util::path_checks::is_file;
 use crate::infrastructure::fs::files::util::symlink::create_or_recreate_symlink;
 use crate::support::collect_packs::collect_all_addons;
 use anyhow::{Context, anyhow, ensure};
 use log::{debug, warn};
 use run_script::ScriptOptions;
+use std::ffi::OsStr;
+use std::fmt::Debug;
 use std::path::{Path, PathBuf};
 use tokio::fs;
 
@@ -128,6 +129,9 @@ impl ServerRepoHandle {
     ) -> anyhow::Result<()> {
         let key_dir = server_path.join("keys");
 
+        // First remove all our existing symlinks
+        remove_symlinks_pointing_to(&key_dir, self.get_repo_path()).await?;
+
         if !fs::try_exists(&key_dir).await? {
             return Err(anyhow!(
                 "Keys directory does not exist at {:?}. Cannot create symlinks.",
@@ -164,34 +168,10 @@ impl ServerRepoHandle {
     }
 
     async fn symlink_missions(&self, pack_name: &str, server_path: &Path) -> anyhow::Result<()> {
-        // First remove all exising symlinks that link to our repo
         let server_missions_folder = server_path.join("mpmissions");
 
-        let mut entries = fs::read_dir(&server_missions_folder)
-            .await
-            .context(anyhow!(
-                "Failed to read server missions folder at {:?}",
-                server_missions_folder
-            ))?;
-
-        while let Some(entry) = entries.next_entry().await? {
-            if entry.metadata().await?.is_symlink() {
-                let target = fs::read_link(entry.path())
-                    .await
-                    .context(anyhow!("Failed to read symlink at {:?}", entry.path()))?;
-
-                if target.starts_with(self.get_repo_path()) {
-                    debug!(
-                        "Removing existing symlink at {:?} that points to repo at {:?}",
-                        entry.path(),
-                        target
-                    );
-                    fs::remove_file(entry.path())
-                        .await
-                        .context(anyhow!("Failed to remove symlink at {:?}", entry.path()))?;
-                }
-            }
-        }
+        // First remove all exising symlinks that link to our repo
+        remove_symlinks_pointing_to(&server_missions_folder, self.get_repo_path()).await?;
 
         // Now create new symlinks for all missions in the repo
         let missions = self.resolve_missions(pack_name).await?;
@@ -216,6 +196,37 @@ impl ServerRepoHandle {
     }
 }
 
+/// Removes all symlinks in `work_dir` that start with `symlink_target`. Does not enter folders.
+async fn remove_symlinks_pointing_to(
+    work_dir: impl AsRef<Path> + Debug,
+    symlink_target: impl AsRef<Path> + Debug,
+) -> anyhow::Result<()> {
+    let mut entries = fs::read_dir(work_dir.as_ref())
+        .await
+        .context(anyhow!("Failed to read {:?}", work_dir))?;
+
+    while let Some(entry) = entries.next_entry().await? {
+        if entry.metadata().await?.is_symlink() {
+            let target = fs::read_link(entry.path())
+                .await
+                .context(anyhow!("Failed to read symlink at {:?}", entry.path()))?;
+
+            if target.starts_with(symlink_target.as_ref()) {
+                debug!(
+                    "Removing existing symlink at {:?} that points to {:?}",
+                    entry.path(),
+                    target
+                );
+                fs::remove_file(entry.path())
+                    .await
+                    .context(anyhow!("Failed to remove symlink at {:?}", entry.path()))?;
+            }
+        }
+    }
+
+    Ok(())
+}
+
 /// Runs a post-deploy script to completion. `run_script` only offers a blocking
 /// wait, so the whole run happens on the blocking thread pool.
 async fn run_post_deploy_script(script: String) -> anyhow::Result<std::process::ExitStatus> {
@@ -237,44 +248,60 @@ async fn run_post_deploy_script(script: String) -> anyhow::Result<std::process::
 
 // Looks in the keys folder for any key and returns their paths.
 //
-// The returned paths are always absolute: each found `.bikey` file is
-// canonicalized. Note that `addon_path` itself is repo-root-relative (as
-// produced by `PackAddon::repo_rel_path`), so the lookup of `<addon_path>/keys` resolves
-// against the process working directory.
+// The returned paths are always absolute
 async fn get_path_to_keys(addon_path: &Path) -> anyhow::Result<Vec<PathBuf>> {
-    let keys_dir = addon_path.join("keys");
+    let key_dirs = [OsStr::new("keys"), OsStr::new("key")];
 
-    if !fs::try_exists(&keys_dir).await? {
-        warn!(
-            "Keys directory does not exist at {:?}. Returning empty list.",
-            keys_dir
-        );
-        return Ok(vec![]);
+    let mut entries = fs::read_dir(addon_path).await.context(anyhow!(
+        "Failed to read addon directory at {:?}",
+        addon_path
+    ))?;
+
+    let mut found = Vec::new();
+
+    while let Some(entry) = entries.next_entry().await? {
+        if key_dirs.contains(
+            &&*entry
+                .path()
+                .file_name()
+                .unwrap_or_default()
+                .to_ascii_lowercase(),
+        ) {
+            found.push(entry.path());
+        }
     }
 
-    let mut files = fs::read_dir(&keys_dir)
-        .await
-        .context(anyhow!("Failed to read keys directory at {:?}", keys_dir))?;
-
     let mut keys = Vec::new();
-    while let Ok(Some(entry)) = files.next_entry().await {
-        let path = entry.path();
-        if is_file(&path).await && path.extension().is_some_and(|ext| ext == "bikey") {
-            keys.push(PathBuf::from(canonicalize_and_clean_path(path)?));
+
+    for keys_dir in found {
+        if !fs::try_exists(&keys_dir).await? {
+            warn!(
+                "Keys directory does not exist at {:?}. Returning empty list.",
+                keys_dir
+            );
+            return Ok(vec![]);
+        }
+
+        let mut files = fs::read_dir(&keys_dir)
+            .await
+            .context(anyhow!("Failed to read keys directory at {:?}", keys_dir))?;
+
+        while let Some(entry) = files.next_entry().await? {
+            let path = entry.path();
+            if is_file(&path).await && path.extension().is_some_and(|ext| ext == "bikey") {
+                keys.push(path.canonicalize()?);
+            }
         }
     }
 
     if keys.is_empty() {
-        warn!(
-            "No .bikey files found in keys directory at {:?}. Returning empty list.",
-            keys_dir
-        );
+        warn!("No .bikey files found for addon at {:?}.", addon_path);
     }
 
     debug!(
-        "Found {} .bikey files in keys directory at {:?}: {:?}",
+        "Found {} .bikey files in keys for addon {:?}: {:?}",
         keys.len(),
-        keys_dir,
+        addon_path,
         keys
     );
 
