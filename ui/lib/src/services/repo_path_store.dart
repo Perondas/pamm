@@ -1,9 +1,9 @@
-
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class RepoPathStore {
   static const _key = 'pamm_repositories_v2';
+  static const _last_selected_key = 'pamm_repository_last_selected';
 
   // Load all stored repos
   static Future<Set<String>> getRepoPaths() async {
@@ -35,5 +35,16 @@ class RepoPathStore {
   static Future<void> clear() async {
     final prefs = await GetIt.instance.getAsync<SharedPreferencesWithCache>();
     await prefs.remove(_key);
+    await prefs.remove(_last_selected_key);
+  }
+
+  static Future<void> setLastSelected(String repoPath) async {
+    final prefs = await GetIt.instance.getAsync<SharedPreferencesWithCache>();
+    await prefs.setString(_last_selected_key, repoPath);
+  }
+
+  static Future<String?> getLastSelected() async {
+    final prefs = await GetIt.instance.getAsync<SharedPreferencesWithCache>();
+    return prefs.getString(_last_selected_key);
   }
 }

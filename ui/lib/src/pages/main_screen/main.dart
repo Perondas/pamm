@@ -24,17 +24,20 @@ class _MainScreenState extends State<MainScreen> {
     _loadRepos();
   }
 
-  void _onSelectRepo(RepoStateManager? repo) {
+  Future<void> _onSelectRepo(RepoStateManager? repo) async {
     themeService.applyRepo(repo?.repoState?.repo);
     setState(() {
       _selectedRepo = repo;
     });
+
+    await RepoPathStore.setLastSelected(repo?.repoPath ?? '');
   }
 
   Future<void> _loadRepos() async {
     final set = await RepoPathStore.getRepoPaths();
+    final previous = await RepoPathStore.getLastSelected();
+
     if (!mounted) return;
-    var selectedExists = set.contains(_selectedRepo?.repoPath);
     var list = set.toList();
     list.sort();
 
@@ -42,7 +45,16 @@ class _MainScreenState extends State<MainScreen> {
       _repos = list.map((path) => RepoStateManager(path)).toList();
     });
 
-    _onSelectRepo(selectedExists ? _selectedRepo : null);
+    if (previous != null && _selectedRepo == null) {
+      _selectedRepo = _repos.firstWhere((repo) => repo.repoPath == previous);
+      // We have to force load the repo here as otherwise we won't have the
+      // theme data ready when calling _onSelectRepo
+      await _selectedRepo?.reLoad();
+    }
+
+    var selectedExists = set.contains(_selectedRepo?.repoPath);
+
+    await _onSelectRepo(selectedExists ? _selectedRepo : null);
   }
 
   Future<void> _onAddRepo() async {
