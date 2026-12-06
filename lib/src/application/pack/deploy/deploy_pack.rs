@@ -44,6 +44,7 @@ impl ServerRepoHandle {
             .await?
             .into_iter()
             .map(|addon| addon.repo_rel_path())
+            .map(|rel| self.get_repo_path().join(rel))
             .collect::<Vec<_>>();
 
         let mut keys = Vec::new();
@@ -250,13 +251,12 @@ async fn run_post_deploy_script(script: String) -> anyhow::Result<std::process::
 //
 // The returned paths are always absolute
 async fn get_path_to_keys(addon_path: &Path) -> anyhow::Result<Vec<PathBuf>> {
-    let key_dirs = [OsStr::new("keys"), OsStr::new("key")];
-
     let mut entries = fs::read_dir(addon_path).await.context(anyhow!(
         "Failed to read addon directory at {:?}",
         addon_path
     ))?;
 
+    let key_dirs = [OsStr::new("keys"), OsStr::new("key")];
     let mut found = Vec::new();
 
     while let Some(entry) = entries.next_entry().await? {
@@ -315,6 +315,7 @@ mod tests {
     use crate::domain::pack::pack_config::PackConfig;
     use crate::support::test::repo_builder::TestServerRepoBuilder;
     use crate::support::test::test_utils::TestTempDir;
+    use anyhow::Context;
     use std::fs;
     use std::path::PathBuf;
 
@@ -404,7 +405,11 @@ mod tests {
             .post_deploy_commands
             .extend([command_1, command_2]);
 
-        fx.server.deploy_pack("core").await.unwrap();
+        fx.server
+            .deploy_pack("core")
+            .await
+            .context("Failed to deploy pack")
+            .unwrap();
 
         let expected_mod_param = format!(
             "\"-mod={}\"",
