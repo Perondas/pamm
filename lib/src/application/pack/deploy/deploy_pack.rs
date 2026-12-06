@@ -207,7 +207,7 @@ async fn remove_symlinks_pointing_to(
         .context(anyhow!("Failed to read {:?}", work_dir))?;
 
     while let Some(entry) = entries.next_entry().await? {
-        if entry.metadata().await?.is_symlink() {
+        if entry.file_type().await?.is_symlink() {
             let target = fs::read_link(entry.path())
                 .await
                 .context(anyhow!("Failed to read symlink at {:?}", entry.path()))?;
@@ -218,6 +218,20 @@ async fn remove_symlinks_pointing_to(
                     entry.path(),
                     target
                 );
+
+                #[cfg(windows)]
+                if target.is_dir() {
+                    fs::remove_dir(entry.path()).await.context(anyhow!(
+                        "Failed to remove directory symlink at {:?}",
+                        entry.path()
+                    ))?;
+                } else {
+                    fs::remove_file(entry.path())
+                        .await
+                        .context(anyhow!("Failed to remove symlink at {:?}", entry.path()))?;
+                }
+
+                #[cfg(not(windows))]
                 fs::remove_file(entry.path())
                     .await
                     .context(anyhow!("Failed to remove symlink at {:?}", entry.path()))?;
@@ -318,6 +332,18 @@ mod tests {
     use anyhow::Context;
     use std::fs;
     use std::path::PathBuf;
+
+    fn create_test_symlink(target: &std::path::Path, link: &std::path::Path) {
+        #[cfg(unix)]
+        std::os::unix::fs::symlink(target, link).unwrap();
+
+        #[cfg(windows)]
+        if target.is_dir() {
+            std::os::windows::fs::symlink_dir(target, link).unwrap();
+        } else {
+            std::os::windows::fs::symlink_file(target, link).unwrap();
+        }
+    }
 
     struct Fixture {
         _tmp: TestTempDir,
@@ -461,6 +487,86 @@ mod tests {
         assert_eq!(
             fs::read_to_string(&template_path).unwrap(),
             "unchanged template"
+        );
+    }
+
+    #[tokio::test]
+    async fn get_path_to_keys_finds_key_folders_case_insensitively() {
+        let tmp = TestTempDir::new("pamm_get_path_to_keys_finds_key_folders");
+        let addon_dir = tmp.path().join("@addon");
+        let key_dir = addon_dir.join("KEY");
+        let keys_dir = addon_dir.join("KeYs");
+        fs::create_dir_all(&key_dir).unwrap();
+        fs::create_dir_all(&keys_dir).unwrap();
+
+        let single_key = key_dir.join("single.bikey");
+        let multi_key = keys_dir.join("multiple.bikey");
+        fs::write(&single_key, b"single").unwrap();
+        fs::write(&multi_key, b"multiple").unwrap();
+        fs::write(key_dir.join("ignored.txt"), b"ignored").unwrap();
+
+        let keys = super::get_path_to_keys(&addon_dir).await.unwrap();
+
+        assert_eq!(keys.len(), 2);
+        assert!(keys.contains(&single_key.canonicalize().unwrap()));
+        assert!(keys.contains(&multi_key.canonicalize().unwrap()));
+    }
+
+    #[tokio::test]
+    async fn remove_symlinks_only_removes_links_pointing_to_target() {
+        let tmp = TestTempDir::new("pamm_remove_symlinks_only_removes_matching_links");
+        let work_dir = tmp.path().join("work");
+        let repo_dir = tmp.path().join("repo");
+        let external_dir = tmp.path().join("external");
+        fs::create_dir_all(&work_dir).unwrap();
+        fs::create_dir_all(&repo_dir).unwrap();
+        fs::create_dir_all(&external_dir).unwrap();
+
+        let repo_link = work_dir.join("repo-link");
+        let external_link = work_dir.join("external-link");
+        create_test_symlink(&repo_dir, &repo_link);
+        create_test_symlink(&external_dir, &external_link);
+
+        super::remove_symlinks_pointing_to(&work_dir, &repo_dir)
+            .await
+            .unwrap();
+
+        assert!(!repo_link.exists());
+        assert!(external_link.exists());
+        assert_eq!(
+            fs::read_link(&external_link)
+                .unwrap()
+                .canonicalize()
+                .unwrap(),
+            external_dir.canonicalize().unwrap()
+        );
+    }
+
+    #[tokio::test]
+    async fn deploy_pack_symlinks_key_from_absolute_addon_path() {
+        let fx = Fixture::new("pamm_deploy_pack_symlinks_key_from_absolute_path").await;
+        let addon_dir = fx.repo_path.join("core/addons/@addon1");
+        let key_dir = addon_dir.join("key");
+        fs::create_dir_all(&key_dir).unwrap();
+        let bikey = key_dir.join("addon.bikey");
+        fs::write(&bikey, b"test key").unwrap();
+
+        fx.server.deploy_pack("core").await.unwrap();
+
+        let deployed_key = fx.server_dir.join("keys").join("addon.bikey");
+        assert!(deployed_key.exists());
+        assert!(
+            fs::symlink_metadata(&deployed_key)
+                .unwrap()
+                .file_type()
+                .is_symlink()
+        );
+        assert_eq!(
+            fs::read_link(&deployed_key)
+                .unwrap()
+                .canonicalize()
+                .unwrap(),
+            bikey.canonicalize().unwrap()
         );
     }
 
