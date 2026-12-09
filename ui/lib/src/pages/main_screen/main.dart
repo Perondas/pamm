@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:collection/collection.dart';
 import 'package:pamm_ui/src/models/repo_with_path.dart';
 import 'package:pamm_ui/src/pages/main_screen/repo_details/main.dart';
 import 'package:pamm_ui/src/pages/main_screen/repo_list/add_repo_dialog.dart';
@@ -46,7 +47,9 @@ class _MainScreenState extends State<MainScreen> {
     });
 
     if (previous != null && _selectedRepo == null) {
-      _selectedRepo = _repos.firstWhere((repo) => repo.repoPath == previous);
+      _selectedRepo = _repos.firstWhereOrNull(
+            (repo) => repo.repoPath == previous,
+      );
       // We have to force load the repo here as otherwise we won't have the
       // theme data ready when calling _onSelectRepo
       await _selectedRepo?.reLoad();
@@ -86,20 +89,20 @@ class _MainScreenState extends State<MainScreen> {
           Expanded(
             child: selected == null
                 ? Center(
-                    child: _repos.isEmpty
-                        ? const Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.info_outline, size: 32),
-                              SizedBox(height: 8),
-                              Text('No repositories added'),
-                              Text(
-                                'Use the repository menu in the top left to add one',
-                              ),
-                            ],
-                          )
-                        : const Text("Select a repository to view details"),
-                  )
+              child: _repos.isEmpty
+                  ? const Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.info_outline, size: 32),
+                  SizedBox(height: 8),
+                  Text('No repositories added'),
+                  Text(
+                    'Use the repository menu in the top left to add one',
+                  ),
+                ],
+              )
+                  : const Text("Select a repository to view details"),
+            )
                 : RepoDetails(selected, key: ValueKey(selected)),
           ),
         ],
