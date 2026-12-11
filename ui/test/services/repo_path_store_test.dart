@@ -26,10 +26,7 @@ void main() {
     await RepoPathStore.add('/repos/one');
     await RepoPathStore.add('/repos/two');
 
-    expect(
-      await RepoPathStore.getRepoPaths(),
-      {'/repos/one', '/repos/two'},
-    );
+    expect(await RepoPathStore.getRepoPaths(), {'/repos/one', '/repos/two'});
   });
 
   test('adding the same path twice stores it once', () async {

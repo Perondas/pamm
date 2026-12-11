@@ -37,12 +37,16 @@ void main() {
     expect(find.text('3 changes'), findsOneWidget);
   });
 
-  testWidgets('download size sums created and modified, not deleted',
-      (tester) async {
+  testWidgets('download size sums created and modified, not deleted', (
+    tester,
+  ) async {
     await pumpTile(tester);
 
     // 1000 (created) + 500 (modified dlSize); deletions cost nothing.
-    expect(find.text('Download size: ${FileSize.fromBytes(1500)}'), findsOneWidget);
+    expect(
+      find.text('Download size: ${FileSize.fromBytes(1500)}'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('expanding lists every file change', (tester) async {
@@ -52,7 +56,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('File: addons/created.pbo'), findsOneWidget);
-    expect(find.text('Download - Size: ${FileSize.fromBytes(1000)}'), findsOneWidget);
+    expect(
+      find.text('Download - Size: ${FileSize.fromBytes(1000)}'),
+      findsOneWidget,
+    );
     expect(find.text('File: addons/deleted.pbo'), findsOneWidget);
     expect(find.text('Delete'), findsOneWidget);
     expect(find.text('File: addons/modified.pbo'), findsOneWidget);
