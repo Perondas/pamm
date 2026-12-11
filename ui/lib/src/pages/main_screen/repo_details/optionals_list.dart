@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pamm_ui/src/rust/api/commands/optionals/load_optionals.dart';
 import 'package:pamm_ui/src/rust/api/commands/optionals/save_optionals.dart';
 
@@ -29,7 +29,7 @@ class _OptionalsListState extends State<OptionalsList> {
         repotPath: widget.repotPath,
         packName: widget.packName,
       );
-      optionals.sort((a, b) => a.name.compareTo(b.name),);
+      optionals.sort((a, b) => a.name.compareTo(b.name));
       if (!mounted) return;
       setState(() {
         this.optionals = optionals;

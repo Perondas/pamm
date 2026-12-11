@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:format_bytes/format_bytes.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:proper_filesize/proper_filesize.dart';
 import 'package:pamm_ui/src/pages/download_single_pack_screen/main.dart';
 import 'package:pamm_ui/src/rust/api/commands/pack_sync/file_change.dart';
 import 'package:pamm_ui/src/rust/api/commands/pack_sync/get_diff.dart';
@@ -44,8 +44,7 @@ class _SyncSinglePackScreenState extends State<SyncSinglePackScreen> {
       var diff = await getDiff(
         packName: widget.packName,
         repoPath: widget.repoPath,
-        dartProgressReporter:
-            widget.progressReporterService.underlyingReporter,
+        dartProgressReporter: widget.progressReporterService.underlyingReporter,
         clearCache: debugSettingsService.alwaysForceRefresh,
       );
       if (!mounted) return;
@@ -62,9 +61,9 @@ class _SyncSinglePackScreenState extends State<SyncSinglePackScreen> {
         isDoneSyncing = true;
       });
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Error checking for updates: $e")),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Error checking for updates: $e")));
     }
   }
 
@@ -145,15 +144,22 @@ class _SyncSinglePackScreenState extends State<SyncSinglePackScreen> {
   List<Widget> _buildDiffResult() {
     final diff = diffResult!;
     return [
-      Text('Total Download Size: ${format(diff.totalDlSize.toInt())}'),
-      Text('Total Size change: ${format(diff.totalSizeChange.toInt())}'),
+      Text(
+        'Total Download Size: ${FileSize.fromBytes(diff.totalDlSize.toInt())}',
+      ),
+      Text(
+        'Total Size change: ${FileSize.fromBytes(diff.totalSizeChange.toInt())}',
+      ),
       Text('Changed addons: ${diff.changeCount}'),
       Expanded(
         flex: 2,
         child: ListView(
           children: diff.fileChanges.entries
               .where((element) => element.value.isNotEmpty)
-              .map((entry) => DiffAddonTile(addonName: entry.key, changes: entry.value))
+              .map(
+                (entry) =>
+                    DiffAddonTile(addonName: entry.key, changes: entry.value),
+              )
               .toList(),
         ),
       ),

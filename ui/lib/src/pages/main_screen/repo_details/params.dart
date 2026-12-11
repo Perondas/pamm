@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pamm_ui/src/pages/main_screen/repo_details/cdlc_dialog.dart';
 import 'package:pamm_ui/src/rust/api/commands/params.dart';
 

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pamm_ui/src/rust/api/commands/local_pack/add_local_pack.dart';
 
 class AddLocalPackDialog extends StatefulWidget {

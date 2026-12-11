@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pamm_ui/src/models/repo_with_path.dart';
 import 'package:pamm_ui/src/rust/api/commands/init_from_remote.dart';
 import 'package:pamm_ui/src/rust/api/commands/user_repo_settings/load_settings.dart';
@@ -152,14 +152,10 @@ class _EditRepoDialogState extends State<EditRepoDialog> {
 
         final current = snapshot.data?.remote ?? '';
 
-        return _RemoteEditor(
-          initialUrl: current,
-          repoPath: widget.path,
-        );
+        return _RemoteEditor(initialUrl: current, repoPath: widget.path);
       },
     );
   }
-
 }
 
 class _RemoteEditor extends StatefulWidget {
@@ -211,7 +207,8 @@ class _RemoteEditorState extends State<_RemoteEditor> {
     if (url.isEmpty) return false;
     final uri = Uri.tryParse(url);
     if (uri == null) return false;
-    if (!(uri.hasScheme && (uri.scheme == 'http' || uri.scheme == 'https'))) return false;
+    if (!(uri.hasScheme && (uri.scheme == 'http' || uri.scheme == 'https')))
+      return false;
     if (uri.host.isEmpty) return false;
     return true;
   }
@@ -309,7 +306,13 @@ class _RemoteEditorState extends State<_RemoteEditor> {
               ),
             ] else ...[
               IconButton(
-                icon: _isSaving ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Icon(Icons.check),
+                icon: _isSaving
+                    ? SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Icon(Icons.check),
                 onPressed: canSave ? _save : null,
                 tooltip: 'Save',
               ),

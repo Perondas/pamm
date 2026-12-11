@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pamm_ui/src/models/settings/customization_settings.dart';
 import 'package:pamm_ui/src/rust/api/commands/init_from_remote.dart';
 import 'package:pamm_ui/src/services/settings_service.dart';
