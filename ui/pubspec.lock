@@ -185,6 +185,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.0.0"
+  cupertino_ui:
+    dependency: transitive
+    description:
+      name: cupertino_ui
+      sha256: "97e193a476a8aae209594f9378dfffe4912ab9a4fe9616a8caacdcb788a8133f"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.1.8"
   dart_observable:
     dependency: "direct main"
     description:
@@ -302,6 +310,11 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "6.0.0"
+  flutter_localizations:
+    dependency: transitive
+    description: flutter
+    source: sdk
+    version: "0.0.0"
   flutter_rust_bridge:
     dependency: "direct main"
     description:
@@ -320,14 +333,6 @@ packages:
     description: flutter
     source: sdk
     version: "0.0.0"
-  format_bytes:
-    dependency: "direct main"
-    description:
-      name: format_bytes
-      sha256: "1d51717e9d59c517241416a62140a42bdaf2afbdec02086369e68d86fc6691e9"
-      url: "https://pub.dev"
-    source: hosted
-    version: "2.1.0"
   freezed:
     dependency: "direct dev"
     description:
@@ -404,10 +409,10 @@ packages:
     dependency: transitive
     description:
       name: intl
-      sha256: "3bc132a9dbce73a7e4a21a17d06e1878839ffbf975568bc875c60537824b0c4d"
+      sha256: "1ca20c894b1717686a2319b8548763d812bc0aabdac580420a44c5178c57a867"
       url: "https://pub.dev"
     source: hosted
-    version: "0.18.1"
+    version: "0.20.3"
   io:
     dependency: transitive
     description:
@@ -516,10 +521,10 @@ packages:
     dependency: "direct main"
     description:
       name: material_ui
-      sha256: "47b4acbb50683230000996cedd2a5ea511c2106c818db8ee28155ba0f0e26063"
+      sha256: a18af9f26adffed477925df0217e9a34e0ec932c5a67cc5588a7fa1e21e1cad7
       url: "https://pub.dev"
     source: hosted
-    version: "0.0.1"
+    version: "1.13.0"
   meta:
     dependency: transitive
     description:
@@ -640,6 +645,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.5.3"
+  proper_filesize:
+    dependency: "direct main"
+    description:
+      name: proper_filesize
+      sha256: "5426f6698aa6a189d5475bcf189020cf5a3661e3ff389bc46551e32b0279164e"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.2"
   pub_semver:
     dependency: transitive
     description:

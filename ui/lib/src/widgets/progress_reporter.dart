@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:format_bytes/format_bytes.dart';
 import 'package:pamm_ui/src/services/progress_reporter_service.dart';
+import 'package:proper_filesize/proper_filesize.dart';
 
 class ProgressReporter extends StatefulWidget {
   const ProgressReporter(this.service, {super.key});
@@ -129,7 +129,7 @@ class _ProgressReporterState extends State<ProgressReporter> {
     final speed = _bytesPerSecond;
     if (speed == null || speed <= 0) return null;
 
-    final label = StringBuffer('${format(speed.round())}/s');
+    final label = StringBuffer('${FileSize.fromBytes(speed.round())}/s');
     final t = total;
     if (t != null && t > progress) {
       final remaining = (t - progress).toDouble();
@@ -176,7 +176,7 @@ class _ProgressReporterState extends State<ProgressReporter> {
                 ),
                 const SizedBox(width: 16),
                 Text(
-                  '${format(progress.toInt())} / ${format(t.toInt())}',
+                  '${FileSize.fromBytes(progress.toInt())} / ${FileSize.fromBytes(t.toInt())}',
                   style: theme.textTheme.bodyLarge,
                 ),
                 const Spacer(),

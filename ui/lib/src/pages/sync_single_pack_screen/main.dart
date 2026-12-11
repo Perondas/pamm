@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:format_bytes/format_bytes.dart';
+import 'package:proper_filesize/proper_filesize.dart';
 import 'package:pamm_ui/src/pages/download_single_pack_screen/main.dart';
 import 'package:pamm_ui/src/rust/api/commands/pack_sync/file_change.dart';
 import 'package:pamm_ui/src/rust/api/commands/pack_sync/get_diff.dart';
@@ -145,8 +145,8 @@ class _SyncSinglePackScreenState extends State<SyncSinglePackScreen> {
   List<Widget> _buildDiffResult() {
     final diff = diffResult!;
     return [
-      Text('Total Download Size: ${format(diff.totalDlSize.toInt())}'),
-      Text('Total Size change: ${format(diff.totalSizeChange.toInt())}'),
+      Text('Total Download Size: ${FileSize.fromBytes(diff.totalDlSize.toInt())}'),
+      Text('Total Size change: ${FileSize.fromBytes(diff.totalSizeChange.toInt())}'),
       Text('Changed addons: ${diff.changeCount}'),
       Expanded(
         flex: 2,
