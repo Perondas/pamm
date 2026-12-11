@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pamm_ui/src/pages/settings_screen/customization_group.dart';
 import 'package:pamm_ui/src/pages/settings_screen/debug_group.dart';
 import 'package:pamm_ui/src/pages/settings_screen/mm_mode_group.dart';

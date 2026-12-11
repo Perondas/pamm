@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:format_bytes/format_bytes.dart';
 import 'package:pamm_ui/src/services/progress_reporter_service.dart';
 

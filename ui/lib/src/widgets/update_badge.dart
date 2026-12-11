@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Marks [child] with a red download badge in its top-right corner when an
 /// update is available. Uses fixed high-contrast colors (instead of the theme's

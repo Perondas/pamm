@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pamm_ui/src/models/repo_with_path.dart';
 import 'package:pamm_ui/src/rust/api/commands/init_from_remote.dart';
 import 'package:pamm_ui/src/rust/api/commands/user_repo_settings/load_settings.dart';

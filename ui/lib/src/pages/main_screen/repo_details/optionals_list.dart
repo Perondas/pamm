@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pamm_ui/src/rust/api/commands/optionals/load_optionals.dart';
 import 'package:pamm_ui/src/rust/api/commands/optionals/save_optionals.dart';
 

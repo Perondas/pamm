@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Visual container for one group of related settings: a small colored
 /// header followed by a card holding the group's tiles.

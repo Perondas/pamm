@@ -1,5 +1,5 @@
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pamm_ui/src/rust/api/commands/proton.dart';
 import 'package:pamm_ui/src/widgets/confirm_dialog.dart';
 import 'package:url_launcher/url_launcher.dart';

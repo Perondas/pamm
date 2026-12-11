@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pamm_ui/src/util/media.dart';
 
 /// List-tile leading icon backed by a repo media file. The image is drawn

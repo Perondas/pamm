@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:format_bytes/format_bytes.dart';
 import 'package:pamm_ui/src/rust/api/commands/pack_sync/file_change.dart';
