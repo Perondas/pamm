@@ -64,7 +64,6 @@ void configureDI() {
   });
 }
 
-
 class NavigationService {
   static final navigatorKey = GlobalKey<NavigatorState>();
 }

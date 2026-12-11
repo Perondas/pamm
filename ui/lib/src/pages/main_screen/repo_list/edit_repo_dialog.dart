@@ -152,14 +152,10 @@ class _EditRepoDialogState extends State<EditRepoDialog> {
 
         final current = snapshot.data?.remote ?? '';
 
-        return _RemoteEditor(
-          initialUrl: current,
-          repoPath: widget.path,
-        );
+        return _RemoteEditor(initialUrl: current, repoPath: widget.path);
       },
     );
   }
-
 }
 
 class _RemoteEditor extends StatefulWidget {
@@ -211,7 +207,8 @@ class _RemoteEditorState extends State<_RemoteEditor> {
     if (url.isEmpty) return false;
     final uri = Uri.tryParse(url);
     if (uri == null) return false;
-    if (!(uri.hasScheme && (uri.scheme == 'http' || uri.scheme == 'https'))) return false;
+    if (!(uri.hasScheme && (uri.scheme == 'http' || uri.scheme == 'https')))
+      return false;
     if (uri.host.isEmpty) return false;
     return true;
   }
@@ -309,7 +306,13 @@ class _RemoteEditorState extends State<_RemoteEditor> {
               ),
             ] else ...[
               IconButton(
-                icon: _isSaving ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Icon(Icons.check),
+                icon: _isSaving
+                    ? SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Icon(Icons.check),
                 onPressed: canSave ? _save : null,
                 tooltip: 'Save',
               ),

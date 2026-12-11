@@ -44,8 +44,7 @@ class _SyncSinglePackScreenState extends State<SyncSinglePackScreen> {
       var diff = await getDiff(
         packName: widget.packName,
         repoPath: widget.repoPath,
-        dartProgressReporter:
-            widget.progressReporterService.underlyingReporter,
+        dartProgressReporter: widget.progressReporterService.underlyingReporter,
         clearCache: debugSettingsService.alwaysForceRefresh,
       );
       if (!mounted) return;
@@ -62,9 +61,9 @@ class _SyncSinglePackScreenState extends State<SyncSinglePackScreen> {
         isDoneSyncing = true;
       });
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Error checking for updates: $e")),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Error checking for updates: $e")));
     }
   }
 
@@ -145,15 +144,22 @@ class _SyncSinglePackScreenState extends State<SyncSinglePackScreen> {
   List<Widget> _buildDiffResult() {
     final diff = diffResult!;
     return [
-      Text('Total Download Size: ${FileSize.fromBytes(diff.totalDlSize.toInt())}'),
-      Text('Total Size change: ${FileSize.fromBytes(diff.totalSizeChange.toInt())}'),
+      Text(
+        'Total Download Size: ${FileSize.fromBytes(diff.totalDlSize.toInt())}',
+      ),
+      Text(
+        'Total Size change: ${FileSize.fromBytes(diff.totalSizeChange.toInt())}',
+      ),
       Text('Changed addons: ${diff.changeCount}'),
       Expanded(
         flex: 2,
         child: ListView(
           children: diff.fileChanges.entries
               .where((element) => element.value.isNotEmpty)
-              .map((entry) => DiffAddonTile(addonName: entry.key, changes: entry.value))
+              .map(
+                (entry) =>
+                    DiffAddonTile(addonName: entry.key, changes: entry.value),
+              )
               .toList(),
         ),
       ),

@@ -213,11 +213,15 @@ class _SyncScreenState extends State<SyncScreen> {
                 children: [
                   _Stat(
                     label: 'Download size',
-                    value: FileSize.fromBytes(multi.totalDlSize.toInt()).toString(),
+                    value: FileSize.fromBytes(
+                      multi.totalDlSize.toInt(),
+                    ).toString(),
                   ),
                   _Stat(
                     label: 'Size change',
-                    value: FileSize.fromBytes(multi.totalSizeChange.toInt()).toString(),
+                    value: FileSize.fromBytes(
+                      multi.totalSizeChange.toInt(),
+                    ).toString(),
                   ),
                   _Stat(
                     label: 'Changed packs',
@@ -266,7 +270,9 @@ class _SyncScreenState extends State<SyncScreen> {
         children: [
           Text('${result.changeCount} changes'),
           const SizedBox(width: 16),
-          Text('Download size: ${FileSize.fromBytes(result.totalDlSize.toInt())}'),
+          Text(
+            'Download size: ${FileSize.fromBytes(result.totalDlSize.toInt())}',
+          ),
         ],
       ),
       children: addonEntries

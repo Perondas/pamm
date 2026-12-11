@@ -45,7 +45,10 @@ class _CustomizationGroupState extends State<CustomizationGroup> {
           title: Text("Custom seed color"),
           subtitle: Text("Overrides the default theme seed color"),
           trailing: customization.seedColor != null
-              ? CircleAvatar(radius: 14, backgroundColor: customization.seedColor)
+              ? CircleAvatar(
+                  radius: 14,
+                  backgroundColor: customization.seedColor,
+                )
               : Text("Default"),
           onTap: () async {
             final picked = await showDialog<Color>(

@@ -29,7 +29,7 @@ class _OptionalsListState extends State<OptionalsList> {
         repotPath: widget.repotPath,
         packName: widget.packName,
       );
-      optionals.sort((a, b) => a.name.compareTo(b.name),);
+      optionals.sort((a, b) => a.name.compareTo(b.name));
       if (!mounted) return;
       setState(() {
         this.optionals = optionals;
