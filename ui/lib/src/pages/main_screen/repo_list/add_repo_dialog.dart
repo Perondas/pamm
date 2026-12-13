@@ -1,7 +1,7 @@
 import 'dart:io' show Platform;
 
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pamm_ui/src/models/repo_with_path.dart';
 import 'package:pamm_ui/src/rust/api/commands/get_remote_repo_info.dart';
 import 'package:pamm_ui/src/rust/api/commands/init_from_remote.dart';
@@ -101,7 +101,9 @@ class _AddRepoDialogState extends State<AddRepoDialog> {
   // New: open a native folder picker and write the chosen path to the controller.
   Future<void> _pickTargetDir() async {
     try {
-      final selected = await FilePicker.getDirectoryPath(dialogTitle: "Select destination directory");
+      final selected = await FilePicker.getDirectoryPath(
+        dialogTitle: "Select destination directory",
+      );
       if (selected != null) {
         _targetDirController.text = selected;
         setState(() {});

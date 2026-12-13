@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pamm_ui/src/rust/api/commands/proton.dart';
 
 /// Launches TeamSpeak in Arma's Proton prefix on Linux. Renders nothing when

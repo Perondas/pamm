@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pamm_ui/src/rust/api/commands/pack_sync/cancellation.dart';
 import 'package:pamm_ui/src/rust/api/commands/pack_sync/get_diffs_with_parents.dart';
 import 'package:pamm_ui/src/rust/api/commands/pack_sync/sync_pack_with_parents.dart';

@@ -22,7 +22,9 @@ class ProgressReporterService {
 
     // Convert the raw JSON string stream into typed events and then expose
     // filtered streams for UI consumers.
-    final parsed = pr.progressEventStreamFromRaw(_sink.stream.asBroadcastStream());
+    final parsed = pr.progressEventStreamFromRaw(
+      _sink.stream.asBroadcastStream(),
+    );
 
     _total = Observable<BigInt?>.fromStream(
       initial: null,

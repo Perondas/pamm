@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pamm_ui/src/models/repo_with_path.dart';
 import 'package:pamm_ui/src/pages/main_screen/repo_details/pack_actions.dart';
 import 'package:pamm_ui/src/pages/main_screen/repo_details/pack_state.dart';

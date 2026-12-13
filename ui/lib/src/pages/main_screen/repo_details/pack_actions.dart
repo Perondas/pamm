@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pamm_ui/src/pages/main_screen/repo_details/edit_pack_dialog.dart';
 import 'package:pamm_ui/src/pages/main_screen/repo_details/pack_state.dart';
 import 'package:pamm_ui/src/pages/sync_screen/main.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:pamm_ui/src/rust/api/commands/linux_setup.dart';
 
@@ -62,10 +62,12 @@ class _LinuxSetupDialogState extends State<LinuxSetupDialog> {
 
     final setup = _setup;
     if (setup == null) {
-      return const Center(child: Padding(
-        padding: EdgeInsets.all(24),
-        child: CircularProgressIndicator(),
-      ));
+      return const Center(
+        child: Padding(
+          padding: EdgeInsets.all(24),
+          child: CircularProgressIndicator(),
+        ),
+      );
     }
 
     final flavour = setup.steamFlavour == SteamFlavour.flatpak
@@ -80,8 +82,10 @@ class _LinuxSetupDialogState extends State<LinuxSetupDialog> {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text("$flavour Steam · ${setup.armaInstallDir}",
-              style: Theme.of(context).textTheme.bodySmall),
+          Text(
+            "$flavour Steam · ${setup.armaInstallDir}",
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
           const SizedBox(height: 16),
           if (nothingToDo)
             const Text(
@@ -148,9 +152,9 @@ class _CopyableCommand extends StatelessWidget {
                 onPressed: () async {
                   await Clipboard.setData(ClipboardData(text: command));
                   if (!context.mounted) return;
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text("Copied")),
-                  );
+                  ScaffoldMessenger.of(
+                    context,
+                  ).showSnackBar(const SnackBar(content: Text("Copied")));
                 },
               ),
             ],

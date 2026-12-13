@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:format_bytes/format_bytes.dart';
+import 'package:proper_filesize/proper_filesize.dart';
 import 'package:pamm_ui/src/rust/api/commands/pack_sync/file_change.dart';
 import 'package:pamm_ui/src/widgets/diff_addon_tile.dart';
 
@@ -37,12 +37,16 @@ void main() {
     expect(find.text('3 changes'), findsOneWidget);
   });
 
-  testWidgets('download size sums created and modified, not deleted',
-      (tester) async {
+  testWidgets('download size sums created and modified, not deleted', (
+    tester,
+  ) async {
     await pumpTile(tester);
 
     // 1000 (created) + 500 (modified dlSize); deletions cost nothing.
-    expect(find.text('Download size: ${format(1500)}'), findsOneWidget);
+    expect(
+      find.text('Download size: ${FileSize.fromBytes(1500)}'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('expanding lists every file change', (tester) async {
@@ -52,13 +56,16 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('File: addons/created.pbo'), findsOneWidget);
-    expect(find.text('Download - Size: ${format(1000)}'), findsOneWidget);
+    expect(
+      find.text('Download - Size: ${FileSize.fromBytes(1000)}'),
+      findsOneWidget,
+    );
     expect(find.text('File: addons/deleted.pbo'), findsOneWidget);
     expect(find.text('Delete'), findsOneWidget);
     expect(find.text('File: addons/modified.pbo'), findsOneWidget);
     expect(
       find.text(
-        'Patch - Size Change: ${format(-200)}, Download Size: ${format(500)}',
+        'Patch - Size Change: ${FileSize.fromBytes(-200)}, Download Size: ${FileSize.fromBytes(500)}',
       ),
       findsOneWidget,
     );

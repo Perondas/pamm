@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:open_folder/open_folder.dart';
 import 'package:pamm_ui/src/pages/main_screen/repo_list/edit_repo_dialog.dart';
 import 'package:pamm_ui/src/pages/main_screen/repo_list/fix_repo_dialog.dart';

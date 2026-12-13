@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get_it/get_it.dart';
 import 'package:pamm_ui/src/pages/main_screen/main.dart';
 import 'package:pamm_ui/src/rust/frb_generated.dart';
@@ -63,7 +63,6 @@ void configureDI() {
     );
   });
 }
-
 
 class NavigationService {
   static final navigatorKey = GlobalKey<NavigatorState>();
