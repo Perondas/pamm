@@ -1,3 +1,4 @@
+pub(crate) mod batched_range_response;
 pub(crate) mod byte_range_response;
 pub mod download_file;
 pub mod downloadable;

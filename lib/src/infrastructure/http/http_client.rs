@@ -1,4 +1,5 @@
 use anyhow::Context;
+use log::{debug, trace};
 use reqwest::{Client, RequestBuilder, Response};
 use std::sync::LazyLock;
 use url::Url;
@@ -13,10 +14,12 @@ pub(crate) fn get(url: &Url) -> RequestBuilder {
 
 /// Sends the request, treating any non-success status as an error.
 pub(crate) async fn send(request: RequestBuilder, url: &Url) -> anyhow::Result<Response> {
-    request
-        .send()
+    debug!("Sending request to {}", url);
+    trace!("Request: {:#?}", request);
+    CLIENT
+        .execute(request.build()?)
         .await
-        .with_context(|| format!("Request to {} failed", url))?
+        .with_context(|| format!("Making request to {} failed", url))?
         .error_for_status()
         .with_context(|| format!("Request to {} failed", url))
 }
