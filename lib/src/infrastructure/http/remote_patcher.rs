@@ -3,9 +3,8 @@ use crate::domain::index::node_diff::FileModification;
 use crate::domain::pack::pack_config::PackConfig;
 use crate::infrastructure::fs::files::file_paths::rel_path::RelPath;
 use crate::infrastructure::fs::files::name_consts::ADDONS_DIR_NAME;
-use crate::infrastructure::http::byte_range_response::ByteRangeResponse;
+use crate::infrastructure::http::batched_range_response::BatchedRangeResponse;
 use crate::infrastructure::http::download_file::download_file;
-use crate::infrastructure::http::http_client;
 use crate::infrastructure::progress::download_reporter::DownloadReporter;
 use anyhow::{Context, Result, ensure};
 use bi_fs_rs::pbo::handle::PBOHandle;
@@ -68,15 +67,13 @@ impl<P: DownloadReporter> RemotePatcher<P> {
 
                 let mut temp_file = BufWriter::new(File::create(&temp_file_path).await?);
 
-                let mut parts = self
-                    .get_required_pbo_parts(
-                        &file_url,
-                        &new_order,
-                        &required_checksums,
-                        new_length,
-                        new_blob_start,
-                    )
-                    .await?;
+                let mut parts = self.get_required_pbo_parts(
+                    &file_url,
+                    &new_order,
+                    &required_checksums,
+                    new_length,
+                    new_blob_start,
+                );
 
                 let new_headers = parts
                     .next_part()
@@ -193,14 +190,14 @@ impl<P: DownloadReporter> RemotePatcher<P> {
         download_file(file_path, file_url, expected_len, &self.reporter).await
     }
 
-    async fn get_required_pbo_parts(
+    fn get_required_pbo_parts(
         &self,
         url: &Url,
         new_order: &[PBOPart],
         required_checksums: &[Vec<u8>],
         new_length: u64,
         blob_start: u64,
-    ) -> Result<ByteRangeResponse<P>> {
+    ) -> BatchedRangeResponse<P> {
         // Ranges are inclusive
 
         // We always get the entire header + the padding bit
@@ -226,17 +223,7 @@ impl<P: DownloadReporter> RemotePatcher<P> {
             .chain(iter::once(pbo_checksum_range))
             .collect::<Vec<_>>();
 
-        let ranges_str = ranges
-            .iter()
-            .map(|(from, to)| format!("{}-{}", from, to))
-            .collect::<Vec<_>>()
-            .join(", ");
-        let request = http_client::get(url).header("Range", format!("bytes={}", ranges_str));
-        let resp = http_client::send(request, url)
-            .await
-            .context(format!("Failed to fetch range for {}", url))?;
-
-        ByteRangeResponse::from_response(resp, self.reporter.clone())
+        BatchedRangeResponse::new(url.clone(), ranges, self.reporter.clone())
     }
 }
 
