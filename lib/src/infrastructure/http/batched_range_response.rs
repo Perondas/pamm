@@ -86,8 +86,12 @@ async fn request<P: DownloadReporter>(
 }
 
 fn split_into_batches(ranges: Vec<ByteRange>, max: usize) -> anyhow::Result<Vec<Vec<ByteRange>>> {
-    ensure!(max >= 2, "Cannot fewer less than two chunks! Check Max!");
-    ensure!(ranges.len() >= 2, "Cannot request fewer than two chunks!");
+    // Moving one range out of a full batch (below) must leave it at least 2.
+    ensure!(
+        max >= 3,
+        "Cannot batch fewer than three ranges per request! Check max!"
+    );
+    ensure!(ranges.len() >= 2, "Cannot request fewer than two ranges!");
 
     let mut chunks = ranges
         .into_iter()
@@ -130,15 +134,15 @@ mod tests {
     }
 
     #[test]
-    fn over_the_limit_spreads_evenly() {
-        assert_eq!(
-            sizes(&split_into_batches(ranges(21), 20).unwrap()),
-            [19, 2]
-        );
+    fn over_the_limit_never_leaves_a_single_range() {
+        assert_eq!(sizes(&split_into_batches(ranges(21), 20).unwrap()), [19, 2]);
         assert_eq!(
             sizes(&split_into_batches(ranges(41), 20).unwrap()),
             [20, 19, 2]
         );
+        // The smallest allowed max: the batch a range is taken from keeps two.
+        assert_eq!(sizes(&split_into_batches(ranges(4), 3).unwrap()), [2, 2]);
+        assert_eq!(sizes(&split_into_batches(ranges(7), 3).unwrap()), [3, 2, 2]);
     }
 
     #[test]
@@ -156,5 +160,7 @@ mod tests {
     fn error_on_small_batch() {
         assert!(split_into_batches(ranges(1), 100).is_err());
         assert!(split_into_batches(ranges(2), 1).is_err());
+        // With max 2, 3 ranges would split [2, 1] and end up [1, 2].
+        assert!(split_into_batches(ranges(3), 2).is_err());
     }
 }
