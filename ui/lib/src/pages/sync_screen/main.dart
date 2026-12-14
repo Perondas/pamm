@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:proper_filesize/proper_filesize.dart';
+import 'package:pamm_ui/src/util/file_size.dart';
 import 'package:pamm_ui/src/pages/download_screen/main.dart';
 import 'package:pamm_ui/src/rust/api/commands/pack_sync/get_diff.dart';
 import 'package:pamm_ui/src/rust/api/commands/pack_sync/get_diffs_with_parents.dart';
@@ -213,15 +213,11 @@ class _SyncScreenState extends State<SyncScreen> {
                 children: [
                   _Stat(
                     label: 'Download size',
-                    value: FileSize.fromBytes(
-                      multi.totalDlSize.toInt(),
-                    ).toString(),
+                    value: formatFileSize(multi.totalDlSize.toInt()),
                   ),
                   _Stat(
                     label: 'Size change',
-                    value: FileSize.fromBytes(
-                      multi.totalSizeChange.toInt(),
-                    ).toString(),
+                    value: formatFileSize(multi.totalSizeChange.toInt()),
                   ),
                   _Stat(
                     label: 'Changed packs',
@@ -270,9 +266,7 @@ class _SyncScreenState extends State<SyncScreen> {
         children: [
           Text('${result.changeCount} changes'),
           const SizedBox(width: 16),
-          Text(
-            'Download size: ${FileSize.fromBytes(result.totalDlSize.toInt())}',
-          ),
+          Text('Download size: ${formatFileSize(result.totalDlSize.toInt())}'),
         ],
       ),
       children: addonEntries

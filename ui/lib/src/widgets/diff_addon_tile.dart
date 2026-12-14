@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:proper_filesize/proper_filesize.dart';
+import 'package:pamm_ui/src/util/file_size.dart';
 import 'package:pamm_ui/src/rust/api/commands/pack_sync/file_change.dart';
 
 class DiffAddonTile extends StatelessWidget {
@@ -25,7 +25,7 @@ class DiffAddonTile extends StatelessWidget {
         children: [
           Text('${changes.length} changes'),
           const SizedBox(width: 16),
-          Text('Download size: ${FileSize.fromBytes(downloadSize)}'),
+          Text('Download size: ${formatFileSize(downloadSize)}'),
         ],
       ),
       children: changes.map((fileChange) {
@@ -33,11 +33,11 @@ class DiffAddonTile extends StatelessWidget {
           title: Text('File: ${fileChange.filePath}'),
           subtitle: switch (fileChange.change) {
             ChangeType_Created(:final size) => Text(
-              'Download - Size: ${FileSize.fromBytes(size.toInt())}',
+              'Download - Size: ${formatFileSize(size.toInt())}',
             ),
             ChangeType_Deleted() => const Text('Delete'),
             ChangeType_Modified(:final dlSize, :final sizeChange) => Text(
-              'Patch - Size Change: ${FileSize.fromBytes(sizeChange)}, Download Size: ${FileSize.fromBytes(dlSize.toInt())}',
+              'Patch - Size Change: ${formatFileSize(sizeChange)}, Download Size: ${formatFileSize(dlSize.toInt())}',
             ),
           },
         );
