@@ -7,28 +7,50 @@ import 'package:pamm_ui/main.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:version/version.dart';
 
-const releaseUrl = "https://api.github.com/repos/perondas/pamm/releases/latest";
+// lib, cli and ui are released separately, so the latest release of the repo is
+// not necessarily one of the UI.
+const releasesUrl =
+    "https://api.github.com/repos/perondas/pamm/releases?per_page=100";
+
+const uiTagPrefix = "ui/v";
+
+/// The newest published UI release in a GitHub release listing, or null if
+/// there is none.
+({Version version, String url})? latestUiRelease(List<dynamic> releases) {
+  ({Version version, String url})? latest;
+
+  for (final release in releases.cast<Map<String, dynamic>>()) {
+    final tag = release['tag_name'] as String;
+    if (!tag.startsWith(uiTagPrefix) ||
+        release['draft'] == true ||
+        release['prerelease'] == true) {
+      continue;
+    }
+
+    final version = Version.parse(tag.substring(uiTagPrefix.length));
+    if (latest == null || version > latest.version) {
+      latest = (version: version, url: release['html_url'] as String);
+    }
+  }
+
+  return latest;
+}
 
 Future<void> checkForUpdates() async {
   var packageInfo = await PackageInfo.fromPlatform();
 
   var cleanedVersion = Version.parse(packageInfo.version.replaceAll("v", ""));
 
-  var response = await http.get(Uri.parse(releaseUrl));
+  var response = await http.get(Uri.parse(releasesUrl));
 
   if (response.statusCode != 200) {
     debugPrint("Failed to check for updates: ${response.statusCode}");
     return;
   }
 
-  var releaseData = json.decode(response.body) as Map<String, dynamic>;
+  final latest = latestUiRelease(json.decode(response.body) as List<dynamic>);
 
-  var latestVersion = Version.parse(
-    (releaseData['tag_name'] as String).replaceAll("v", ""),
-  );
-
-  if (latestVersion > cleanedVersion) {
-    var releaseUrl = releaseData['html_url'] as String;
+  if (latest != null && latest.version > cleanedVersion) {
     showDialog(
       context: NavigationService.navigatorKey.currentContext!,
       builder: (context) => AlertDialog(
@@ -44,7 +66,7 @@ Future<void> checkForUpdates() async {
           TextButton(
             onPressed: () {
               Navigator.of(context).pop();
-              launchUrl(Uri.parse(releaseUrl));
+              launchUrl(Uri.parse(latest.url));
             },
             child: Text("Go to release page"),
           ),

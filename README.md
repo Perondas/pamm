@@ -144,6 +144,21 @@ Point your HTTP server's document root at `<repo>/www/`. Stop the HTTP server du
 overwrites entries in place. Symlink mode is fastest; copy mode is needed when the HTTP server can't follow
 symlinks or when running on Windows without Developer Mode.
 
+## Releasing
+
+`lib`, `cli` and `ui` are versioned independently using [knope](https://knope.tech) (`cargo install knope`),
+configured in `knope.toml`. Each has its own changelog, `<package>/v<version>` tag and GitHub release.
+
+1. Along with a change worth releasing, run `knope document-change`. It asks which packages are affected and how
+   (major, minor, patch), and writes a change file to `.changeset/` to commit with the change. `lib` is compiled into
+   the other two, so a change to it only reaches users if `cli` and/or `ui` are selected as well.
+2. To release, run `knope prepare-release` on an up-to-date `main`. It turns the change files into version bumps and
+   changelog entries, and commits them. Check the commit, then push it.
+3. The push starts the release workflow, which tests, builds, tags and publishes the packages that got a new version.
+   If it fails, re-run it, or start it by hand from the Actions tab.
+
+Don't create tags or edit versions by hand.
+
 ## Notes
 
 Has only been tested using caddy as a web server. It should work with any web server that supports multiple range
