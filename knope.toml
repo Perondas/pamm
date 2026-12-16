@@ -16,7 +16,7 @@ changelog = "lib/CHANGELOG.md"
 # `pamm_cli --version` is read from cli_args, so the two move together.
 versioned_files = [
     "cli/Cargo.toml",
-    "cli_args/Cargo.toml",
+    "cli/cli_args/Cargo.toml",
     { path = "Cargo.lock", dependency = "pamm_cli" },
     { path = "Cargo.lock", dependency = "pamm_cli_args" },
 ]
