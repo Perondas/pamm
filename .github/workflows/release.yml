@@ -30,6 +30,7 @@ jobs:
       lib: ${{ steps.plan.outputs.lib }}
       cli: ${{ steps.plan.outputs.cli }}
       ui: ${{ steps.plan.outputs.ui }}
+      lib_version: ${{ steps.plan.outputs.lib_version }}
       cli_version: ${{ steps.plan.outputs.cli_version }}
       ui_version: ${{ steps.plan.outputs.ui_version }}
     steps:
@@ -333,3 +334,17 @@ jobs:
         run: knope release --verbose
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Tags created by a workflow don't trigger others, so start it explicitly.
+  publish-lib:
+    needs: [ plan, release ]
+    if: ${{ !cancelled() && needs.release.result == 'success' && needs.plan.outputs.lib == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Start publishing to crates.io
+        run: gh workflow run publish-lib.yml --ref "lib/v${{ needs.plan.outputs.lib_version }}"
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

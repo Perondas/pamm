@@ -1,7 +1,14 @@
 [package]
 name = "pamm_lib"
-version = "0.1.0"
+version = "1.0.0"
 edition = "2024"
+authors = ["Perondas <thomas@perondas.dev>"]
+description = "The core library of pamm, an Arma 3 mod manager."
+license = "GPL-3.0-only"
+repository = "https://github.com/Perondas/pamm"
+
+[package.metadata.docs.rs]
+all-features = true
 
 [dependencies]
 bi_fs_rs = "1.0.4"

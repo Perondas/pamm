@@ -1895,7 +1895,7 @@ dependencies = [
 
 [[package]]
 name = "pamm_lib"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "anyhow",
  "bi_fs_rs",

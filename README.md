@@ -157,6 +157,8 @@ configured in `knope.toml`. Each has its own changelog, `<package>/v<version>` t
 3. The push starts the release workflow, which tests, builds, tags and publishes the packages that got a new version.
    If it fails, re-run it, or start it by hand from the Actions tab.
 
+A new `lib` version is also published to [crates.io](https://crates.io/crates/pamm_lib) by `publish-lib.yml`.
+
 Don't create tags or edit versions by hand.
 
 ## Notes
