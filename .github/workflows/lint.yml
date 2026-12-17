@@ -6,11 +6,13 @@ on:
     paths-ignore:
       - site/**
       - .github/**
+      - '**/*.md'
   pull_request:
     branches: [ "main" ]
     paths-ignore:
       - site/**
       - .github/**
+      - '**/*.md'
   # Allows release.yml to reuse these jobs instead of duplicating them.
   workflow_call:
 
