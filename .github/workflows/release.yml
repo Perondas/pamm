@@ -1,35 +1,59 @@
 name: Release
 
-permissions:
-  id-token: write
-  contents: write
-  attestations: write
-
+# Started by pushing the commit that `knope prepare-release` creates, see
+# "Releasing" in README.md. Every package whose version has no tag yet is built
+# and released; dispatch it by hand to retry a release that failed.
 on:
   push:
-    tags:
-      - v[0-9].[0-9].[0-9]
+    branches: [ "main" ]
+    paths:
+      - lib/CHANGELOG.md
+      - cli/CHANGELOG.md
+      - ui/CHANGELOG.md
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
 
 env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  # Runs the same build/test/lint jobs as the push/PR workflow.
-  test:
-    uses: ./.github/workflows/lint.yml
-
-  create-release:
-    needs: test
+  # Works out which packages have a version that has not been tagged yet.
+  plan:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    outputs:
+      lib: ${{ steps.plan.outputs.lib }}
+      cli: ${{ steps.plan.outputs.cli }}
+      ui: ${{ steps.plan.outputs.ui }}
+      lib_version: ${{ steps.plan.outputs.lib_version }}
+      cli_version: ${{ steps.plan.outputs.cli_version }}
+      ui_version: ${{ steps.plan.outputs.ui_version }}
     steps:
       - uses: actions/checkout@v7
-      - uses: taiki-e/create-gh-release-action@v1
         with:
-          # (required) GitHub token for creating GitHub Releases.
-          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: '0'
+      - name: Compare versions to tags
+        id: plan
+        run: .github/scripts/plan-release.sh
+
+  # Runs the same build/test/lint jobs as the push/PR workflow.
+  test:
+    needs: plan
+    if: contains(needs.plan.outputs.*, 'true')
+    uses: ./.github/workflows/lint.yml
 
   build-cli:
-    needs: create-release
+    needs: [ plan, test ]
+    if: needs.plan.outputs.cli == 'true'
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
     strategy:
       matrix:
         include:
@@ -46,39 +70,31 @@ jobs:
           submodules: 'recursive'
       - name: Set up Rust
         uses: actions-rust-lang/setup-rust-toolchain@v2
-      - name: Set version
+      - name: Build
+        env:
+          CARGO_PROFILE_RELEASE_STRIP: ${{ runner.os == 'Linux' && 'debuginfo' || 'none' }}
+        run: cargo build --release --locked -p pamm_cli --target ${{ matrix.target }}
+      - name: Package archive
         shell: bash
-        run: sed -i "s/^version = \".*\"/version = \"${GITHUB_REF_NAME#v}\"/" cli/Cargo.toml cli_args/Cargo.toml
-      - name: Build and upload binaries
-        uses: taiki-e/upload-rust-binary-action@v1
-        with:
-          # (required) Comma-separated list of binary names (non-extension portion of filename) to build and upload.
-          # Note that glob pattern is not supported yet.
-          bin: pamm_cli
-          # (optional) Target triple, default is host triple.
-          # This is optional but it is recommended that this always be set to
-          # clarify which target you are building for if macOS is included in
-          # the matrix because GitHub Actions changed the default architecture
-          # of macos-latest since macos-14.
-          target: ${{ matrix.target }}
-          archive: $bin-$tag-$target
-          # (optional) On which platform to distribute the `.tar.gz` file.
-          # [default value: unix]
-          # [possible values: all, unix, windows, none]
-          tar: unix
-          # (optional) On which platform to distribute the `.zip` file.
-          # [default value: windows]
-          # [possible values: all, unix, windows, none]
-          zip: windows
-          # (required) GitHub token for uploading assets to GitHub Releases.
-          token: ${{ secrets.GITHUB_TOKEN }}
+        run: .github/scripts/package-cli.sh "${{ needs.plan.outputs.cli_version }}" "${{ matrix.target }}"
       - name: Generate artifact attestation
         uses: actions/attest-build-provenance@v4
         with:
-          subject-path: 'pamm_cli-*.tar.gz,pamm_cli-*.zip'
+          subject-path: out/*
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: cli-archive-${{ matrix.target }}
+          path: out/*
+          if-no-files-found: error
 
   package-cli-linux:
-    needs: create-release
+    needs: [ plan, test ]
+    if: needs.plan.outputs.cli == 'true'
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
     runs-on: ubuntu-22.04
     steps:
       - name: Checkout repository
@@ -88,9 +104,6 @@ jobs:
           submodules: 'recursive'
       - name: Set up Rust
         uses: actions-rust-lang/setup-rust-toolchain@v2
-      - name: Set version
-        shell: bash
-        run: sed -i "s/^version = \".*\"/version = \"${GITHUB_REF_NAME#v}\"/" cli/Cargo.toml cli_args/Cargo.toml
       - name: Install cargo-deb
         run: cargo install cargo-deb
       - name: Install rpm-build
@@ -103,27 +116,28 @@ jobs:
         run: cargo deb --manifest-path cli/Cargo.toml
       - name: Build .rpm package
         run: cd cli && cargo rpm build
-      - name: Release deb to github
-        uses: softprops/action-gh-release@v3
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          tag_name: ${{github.ref_name}}
-          files: target/debian/*.deb
-      - name: Release rpm to github
-        uses: softprops/action-gh-release@v3
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          tag_name: ${{github.ref_name}}
-          files: target/release/rpmbuild/RPMS/x86_64/*.rpm
+      - name: Collect artifacts
+        shell: bash
+        working-directory: ${{ github.workspace }}
+        run: mkdir out && cp target/debian/*.deb target/release/rpmbuild/RPMS/x86_64/*.rpm out/
       - name: Generate artifact attestation
         uses: actions/attest-build-provenance@v4
         with:
-          subject-path: 'target/debian/*.deb,target/release/rpmbuild/RPMS/x86_64/*.rpm'
+          subject-path: out/*
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: cli-packages-linux
+          path: out/*
+          if-no-files-found: error
 
   build-gui:
-    needs: create-release
+    needs: [ plan, test ]
+    if: needs.plan.outputs.ui == 'true'
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
     strategy:
       matrix:
         include:
@@ -156,10 +170,6 @@ jobs:
       - name: Install build deps for Linux
         if: matrix.target == 'linux'
         run: sudo apt-get update && sudo apt-get install -y build-essential libgtk-3-dev
-      - name: Set version
-        shell: bash
-        working-directory: ${{ github.workspace }}
-        run: 'sed -i "s/^version: .*/version: ${GITHUB_REF_NAME#v}/" ui/pubspec.yaml'
       - name: Install project dependencies
         run: flutter pub get
       - name: Generate intermediates
@@ -172,22 +182,30 @@ jobs:
         uses: sibiraj-s/action-archiver@v1
         with:
           format: '${{ matrix.archiveKind }}'
-          output: 'pamm_ui-${{github.ref_name}}-${{ matrix.target }}.${{ matrix.archive }}'
+          output: 'pamm_ui-v${{ needs.plan.outputs.ui_version }}-${{ matrix.target }}.${{ matrix.archive }}'
           path: '${{ matrix.buildDir }}'
-      - name: Release to github
-        uses: softprops/action-gh-release@v3
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          tag_name: ${{github.ref_name}}
-          files: pamm_ui-${{github.ref_name}}-${{ matrix.target }}.${{ matrix.archive }}
+      - name: Collect artifacts
+        shell: bash
+        working-directory: ${{ github.workspace }}
+        run: mkdir out && mv "pamm_ui-v${{ needs.plan.outputs.ui_version }}-${{ matrix.target }}.${{ matrix.archive }}" out/
       - name: Generate artifact attestation
         uses: actions/attest-build-provenance@v4
         with:
-          subject-path: 'pamm_ui-${{github.ref_name}}-${{ matrix.target }}.${{ matrix.archive }}'
+          subject-path: out/*
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: ui-archive-${{ matrix.target }}
+          path: out/*
+          if-no-files-found: error
 
   package-gui-linux:
-    needs: create-release
+    needs: [ plan, test ]
+    if: needs.plan.outputs.ui == 'true'
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
     defaults:
       run:
         working-directory: ./ui
@@ -208,10 +226,6 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y build-essential libgtk-3-dev rpm patchelf
       - name: Install fastforge
         run: dart pub global activate fastforge && echo 'export PATH="$PATH":"$HOME/.pub-cache/bin"' >> $GITHUB_ENV
-      - name: Set version
-        shell: bash
-        working-directory: ${{ github.workspace }}
-        run: 'sed -i "s/^version: .*/version: ${GITHUB_REF_NAME#v}/" ui/pubspec.yaml'
       - name: Install project dependencies
         run: flutter pub get
       - name: Generate intermediates
@@ -220,25 +234,28 @@ jobs:
         run: flutter config --enable-linux-desktop
       - name: Build packages
         run: fastforge package --platform linux --targets deb,rpm
-      - name: Release to github
-        uses: softprops/action-gh-release@v3
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          tag_name: ${{github.ref_name}}
-          files: |
-            ui/dist/**/*.deb
-            ui/dist/**/*.rpm
+      - name: Collect artifacts
+        shell: bash
+        working-directory: ${{ github.workspace }}
+        run: mkdir out && find ui/dist -type f \( -name '*.deb' -o -name '*.rpm' \) -exec cp {} out/ \;
       - name: Generate artifact attestation
         uses: actions/attest-build-provenance@v4
         with:
-          subject-path: |
-            ui/dist/**/*.deb
-            ui/dist/**/*.rpm
-
+          subject-path: out/*
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: ui-packages-linux
+          path: out/*
+          if-no-files-found: error
 
   package-gui-windows:
-    needs: create-release
+    needs: [ plan, test ]
+    if: needs.plan.outputs.ui == 'true'
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
     defaults:
       run:
         working-directory: ./ui
@@ -259,10 +276,6 @@ jobs:
         run: dart pub global activate fastforge && echo 'export PATH="$PATH":"$HOME/.pub-cache/bin"' >> $GITHUB_ENV
       - name: Install Inno Setup Compiler
         run: choco install innosetup
-      - name: Set version
-        shell: bash
-        working-directory: ${{ github.workspace }}
-        run: 'sed -i "s/^version: .*/version: ${GITHUB_REF_NAME#v}/" ui/pubspec.yaml'
       - name: Install project dependencies
         run: flutter pub get
       - name: Generate intermediates
@@ -271,16 +284,67 @@ jobs:
         run: flutter config --enable-windows-desktop
       - name: Build packages
         run: fastforge package --platform windows --targets exe
-      - name: Release to github
-        uses: softprops/action-gh-release@v3
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          tag_name: ${{github.ref_name}}
-          files: |
-            ui/dist/**/*.exe
+      - name: Collect artifacts
+        shell: bash
+        working-directory: ${{ github.workspace }}
+        run: mkdir out && find ui/dist -type f -name '*.exe' -exec cp {} out/ \;
       - name: Generate artifact attestation
         uses: actions/attest-build-provenance@v4
         with:
-          subject-path: |
-            ui/dist/**/*.exe
+          subject-path: out/*
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: ui-packages-windows
+          path: out/*
+          if-no-files-found: error
+
+  # Tags and publishes everything in one go, once all artifacts exist.
+  release:
+    needs: [ plan, test, build-cli, package-cli-linux, build-gui, package-gui-linux, package-gui-windows ]
+    # The build jobs of packages that are not being released are skipped.
+    if: ${{ !cancelled() && !failure() && needs.test.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      # knope looks at all tags to find out what is left to release.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: '0'
+      - name: Download cli artifacts
+        if: needs.plan.outputs.cli == 'true'
+        uses: actions/download-artifact@v8
+        with:
+          pattern: cli-*
+          path: artifacts/cli
+          merge-multiple: true
+      - name: Download ui artifacts
+        if: needs.plan.outputs.ui == 'true'
+        uses: actions/download-artifact@v8
+        with:
+          pattern: ui-*
+          path: artifacts/ui
+          merge-multiple: true
+      - name: Install knope
+        uses: knope-dev/action@v2.1.2
+        with:
+          version: 0.24.0
+      - name: Release
+        run: knope release --verbose
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Tags created by a workflow don't trigger others, so start it explicitly.
+  publish-lib:
+    needs: [ plan, release ]
+    if: ${{ !cancelled() && needs.release.result == 'success' && needs.plan.outputs.lib == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Start publishing to crates.io
+        run: gh workflow run publish-lib.yml --ref "lib/v${{ needs.plan.outputs.lib_version }}"
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

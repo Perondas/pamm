@@ -1,0 +1,67 @@
+# Versioning and releases, see "Releasing" in README.md.
+#
+# lib, cli and ui are versioned independently. Each gets its own changelog, its
+# own `<package>/v<version>` tag and its own GitHub release.
+
+[changes]
+# Only change files in `.changeset/` count. An unscoped conventional commit
+# would bump every package at once.
+ignore_conventional_commits = true
+
+[packages.lib]
+versioned_files = ["lib/Cargo.toml", "Cargo.lock"]
+changelog = "lib/CHANGELOG.md"
+
+[packages.cli]
+# `pamm_cli --version` is read from cli_args, so the two move together.
+versioned_files = [
+    "cli/Cargo.toml",
+    "cli/cli_args/Cargo.toml",
+    { path = "Cargo.lock", dependency = "pamm_cli" },
+    { path = "Cargo.lock", dependency = "pamm_cli_args" },
+]
+changelog = "cli/CHANGELOG.md"
+assets = "artifacts/cli/*"
+
+[packages.ui]
+versioned_files = ["ui/pubspec.yaml"]
+changelog = "ui/CHANGELOG.md"
+assets = "artifacts/ui/*"
+
+[github]
+owner = "Perondas"
+repo = "pamm"
+
+# Describe a change and pick which packages it bumps.
+[[workflows]]
+name = "document-change"
+
+[[workflows.steps]]
+type = "CreateChangeFile"
+
+# Run locally: main only accepts signed commits, so CI can't make this one.
+[[workflows]]
+name = "prepare-release"
+
+[[workflows.steps]]
+type = "Command"
+name = "test"
+command = "git diff-index --quiet HEAD --"
+
+[[workflows.steps]]
+type = "PrepareRelease"
+
+[[workflows.steps]]
+type = "Command"
+command = "git add ."
+
+[[workflows.steps]]
+type = "Command"
+command = "git commit -S"
+
+# Run by .github/workflows/release.yml once the artifacts are built.
+[[workflows]]
+name = "release"
+
+[[workflows.steps]]
+type = "Release"
