@@ -44,11 +44,20 @@ type = "CreateChangeFile"
 name = "prepare-release"
 
 [[workflows.steps]]
+type = "Command"
+name = "test"
+command = "git diff-index --quiet HEAD --"
+
+[[workflows.steps]]
 type = "PrepareRelease"
 
 [[workflows.steps]]
 type = "Command"
-command = "git commit -m \"Prepare release\""
+command = "git add ."
+
+[[workflows.steps]]
+type = "Command"
+command = "git commit -S"
 
 # Run by .github/workflows/release.yml once the artifacts are built.
 [[workflows]]
