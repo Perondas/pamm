@@ -9,4 +9,6 @@ pub struct PackUserSettings {
     pub external_addons: HashSet<ExternalAddon>,
     #[serde(default)]
     pub launch_params: Vec<String>,
+    #[serde(default)]
+    pub disabled_addons: HashSet<String>
 }
