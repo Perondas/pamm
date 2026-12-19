@@ -7,7 +7,7 @@ use reqwest::header::RANGE;
 use std::collections::VecDeque;
 use url::Url;
 
-const : usize = 50;
+const MAX_RANGES_PER_REQUEST: usize = 50;
 
 /// An inclusive byte range, `(from, to)`.
 type ByteRange = (u64, u64);
