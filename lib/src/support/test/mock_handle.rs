@@ -26,34 +26,51 @@ mockall::mock! {
 }
 
 pub trait MockHandleExt {
-    fn mock_pack(
-        &mut self,
-        pack_name: &'static str,
-        parent: Option<&str>,
-        optionals: &[&str],
-        required: &[&str],
-        enabled_optionals: &[&str],
-    );
+    fn mock_pack(&mut self, pack_name: &'static str) -> MockPackBuilder<'_>;
 }
 
 impl MockHandleExt for MockHandle {
-    fn mock_pack(
-        &mut self,
-        pack_name: &'static str,
-        parent: Option<&str>,
-        optionals: &[&str],
-        required: &[&str],
-        enabled_optionals: &[&str],
-    ) {
+    fn mock_pack(&mut self, pack_name: &'static str) -> MockPackBuilder<'_> {
+        MockPackBuilder::default().handle(self).pack_name(pack_name)
+    }
+}
+
+#[derive(derive_builder::Builder)]
+#[builder(pattern = "owned", build_fn(name = "create"))]
+pub struct MockPack<'a> {
+    handle: &'a mut MockHandle,
+    pack_name: &'static str,
+    #[builder(default, setter(strip_option))]
+    parent: Option<&'static str>,
+    #[builder(default, setter(each = "optional"))]
+    optionals: Vec<&'static str>,
+    #[builder(default, setter(each = "required"))]
+    required_addons: Vec<&'static str>,
+    #[builder(default, setter(each = "enabled_optional"))]
+    enabled_optionals: Vec<&'static str>,
+    #[builder(default, setter(each = "disabled_addon"))]
+    disabled_addons: Vec<&'static str>,
+}
+
+impl MockPackBuilder<'_> {
+    pub fn build(self) {
+        self.create()
+            .expect("mock pack builder should be complete")
+            .register();
+    }
+}
+
+impl MockPack<'_> {
+    fn register(self) {
         let mut config = PackConfig::new(
-            pack_name.to_string(),
+            self.pack_name.to_string(),
             "desc".to_string(),
             vec![],
-            parent.into_iter().map(|s| s.to_string()).collect(),
+            self.parent.into_iter().map(str::to_string).collect(),
             None,
         );
 
-        for opt in optionals {
+        for opt in &self.optionals {
             config.addons.insert(
                 opt.to_string(),
                 crate::domain::addon::AddonSettings {
@@ -62,7 +79,7 @@ impl MockHandleExt for MockHandle {
                 },
             );
         }
-        for req in required {
+        for req in &self.required_addons {
             config.addons.insert(
                 req.to_string(),
                 crate::domain::addon::AddonSettings {
@@ -73,22 +90,29 @@ impl MockHandleExt for MockHandle {
         }
 
         let mut settings = PackUserSettings::default();
-        for opt in enabled_optionals {
+        for opt in &self.enabled_optionals {
             settings.enabled_optionals.insert(opt.to_string());
         }
+        for addon in &self.disabled_addons {
+            settings.disabled_addons.insert(addon.to_string());
+        }
 
-        let pack_name_owned = pack_name.to_string();
+        let pack_name_owned = self.pack_name.to_string();
         let config_only = config.clone();
-        self.expect_get_pack()
+        self.handle
+            .expect_get_pack()
             .withf(move |p| p == pack_name_owned.clone())
             .returning(move |_| Ok(config_only.clone()));
 
-        let pack_name_owned = pack_name.to_string();
-        self.expect_get_pack_with_settings()
+        let pack_name_owned = self.pack_name.to_string();
+        self.handle
+            .expect_get_pack_with_settings()
             .withf(move |p| p == pack_name_owned.clone())
             .returning(move |_| Ok((config.clone(), settings.clone())));
 
-        self.expect_get_all_pack_names()
+        let pack_name = self.pack_name;
+        self.handle
+            .expect_get_all_pack_names()
             .returning(move || Ok(vec![pack_name]));
     }
 }

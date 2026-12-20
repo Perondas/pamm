@@ -109,20 +109,18 @@ mod tests {
     #[tokio::test]
     async fn includes_required_and_enabled_optionals_of_the_whole_chain() {
         let mut mock = MockHandle::new();
-        mock.mock_pack(
-            "child",
-            Some("parent"),
-            &["@child_opt_on", "@child_opt_off"],
-            &["@child_req"],
-            &["@child_opt_on"],
-        );
-        mock.mock_pack(
-            "parent",
-            None,
-            &["@parent_opt_on"],
-            &["@parent_req"],
-            &["@parent_opt_on"],
-        );
+        mock.mock_pack("child")
+            .parent("parent")
+            .optional("@child_opt_on")
+            .optional("@child_opt_off")
+            .required("@child_req")
+            .enabled_optional("@child_opt_on")
+            .build();
+        mock.mock_pack("parent")
+            .optional("@parent_opt_on")
+            .required("@parent_req")
+            .enabled_optional("@parent_opt_on")
+            .build();
 
         let addons = mock.get_active_addons("child", true).await.unwrap();
 
@@ -140,20 +138,17 @@ mod tests {
     #[tokio::test]
     async fn leaves_out_optionals_when_asked() {
         let mut mock = MockHandle::new();
-        mock.mock_pack(
-            "child",
-            Some("parent"),
-            &["@child_opt"],
-            &["@child_req"],
-            &["@child_opt"],
-        );
-        mock.mock_pack(
-            "parent",
-            None,
-            &["@parent_opt"],
-            &["@parent_req"],
-            &["@parent_opt"],
-        );
+        mock.mock_pack("child")
+            .parent("parent")
+            .optional("@child_opt")
+            .required("@child_req")
+            .enabled_optional("@child_opt")
+            .build();
+        mock.mock_pack("parent")
+            .optional("@parent_opt")
+            .required("@parent_req")
+            .enabled_optional("@parent_opt")
+            .build();
 
         let addons = mock.get_active_addons("child", false).await.unwrap();
 
@@ -166,26 +161,30 @@ mod tests {
     #[tokio::test]
     async fn leaves_out_disabled_addons_when_asked() {
         let mut mock = MockHandle::new();
-        mock.mock_pack(
-            "child",
-            Some("parent"),
-            &["@child_opt"],
-            &["@child_req", "@should_be_disabled"],
-            &["@child_opt"],
-        );
-        mock.mock_pack(
-            "parent",
-            None,
-            &["@parent_opt"],
-            &["@parent_req"],
-            &["@parent_opt"],
-        );
+        mock.mock_pack("child")
+            .parent("parent")
+            .optional("@child_opt")
+            .required("@child_req")
+            .required("@should_be_disabled")
+            .disabled_addon("@should_be_disabled")
+            .enabled_optional("@child_opt")
+            .build();
+        mock.mock_pack("parent")
+            .optional("@parent_opt")
+            .required("@parent_req")
+            .enabled_optional("@parent_opt")
+            .build();
 
-        let addons = mock.get_active_addons("child", false).await.unwrap();
+        let addons = mock.get_active_addons("child", true).await.unwrap();
 
         assert_eq!(
             names(&addons),
-            vec![("child", "@child_req"), ("parent", "@parent_req")]
+            vec![
+                ("child", "@child_opt"),
+                ("child", "@child_req"),
+                ("parent", "@parent_opt"),
+                ("parent", "@parent_req")
+            ]
         );
     }
 }

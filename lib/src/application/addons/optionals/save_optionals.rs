@@ -62,7 +62,10 @@ mod tests {
     async fn test_save_optionals() {
         let mut mock = MockHandle::new();
 
-        mock.mock_pack("test_pack", None, &["@opt_addon"], &["@req_addon"], &[]);
+        mock.mock_pack("test_pack")
+            .optional("@opt_addon")
+            .required("@req_addon")
+            .build();
 
         mock.expect_save_pack_settings()
             .withf(|pack_name, settings| {
@@ -89,9 +92,14 @@ mod tests {
     async fn test_save_optionals_with_parent() {
         let mut mock = MockHandle::new();
 
-        mock.mock_pack("child_pack", Some("parent_pack"), &["@child_opt"], &[], &[]);
+        mock.mock_pack("child_pack")
+            .parent("parent_pack")
+            .optional("@child_opt")
+            .build();
 
-        mock.mock_pack("parent_pack", None, &["@parent_opt"], &[], &[]);
+        mock.mock_pack("parent_pack")
+            .optional("@parent_opt")
+            .build();
 
         mock.expect_save_pack_settings()
             .withf(|name, settings| {

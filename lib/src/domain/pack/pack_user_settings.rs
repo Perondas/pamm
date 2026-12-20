@@ -10,5 +10,5 @@ pub struct PackUserSettings {
     #[serde(default)]
     pub launch_params: Vec<String>,
     #[serde(default)]
-    pub disabled_addons: HashSet<String>
+    pub disabled_addons: HashSet<String>,
 }
