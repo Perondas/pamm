@@ -13,14 +13,16 @@ use crate::domain::repo::repo_version::RepoVersion;
 use crate::infrastructure::fs::files::fs_writable::FixedFsWritable;
 
 #[cfg(feature = "server")]
+#[derive(Default)]
 pub struct ServerRepo;
 #[cfg(feature = "client")]
+#[derive(Default)]
 pub struct ClientRepo;
 
 #[cfg(feature = "server")]
-pub type TestServerRepoBuilder = TestRepoBuilder<ServerRepo>;
+pub type TestServerRepoBuilder = TestRepoBuilderBuilder<ServerRepo>;
 #[cfg(feature = "client")]
-pub type TestClientRepoBuilder = TestRepoBuilder<ClientRepo>;
+pub type TestClientRepoBuilder = TestRepoBuilderBuilder<ClientRepo>;
 
 fn default_pack() -> PackConfig {
     PackConfig::new(
@@ -48,51 +50,31 @@ pub fn default_client_repo(parent_dir: impl AsRef<Path>) -> TestClientRepoBuilde
         .pack(default_pack())
 }
 
+#[derive(derive_builder::Builder)]
+#[builder(pattern = "owned", build_fn(name = "create"))]
 pub struct TestRepoBuilder<Kind> {
     parent_dir: PathBuf,
+    #[builder(setter(into))]
     repo_name: String,
+    #[builder(setter(into))]
     description: String,
+    #[builder(default, setter(each = "pack"))]
     packs: Vec<PackConfig>,
     #[cfg(feature = "client")]
+    #[builder(default, setter(each = "local_pack"))]
     local_packs: Vec<PackConfig>,
+    #[builder(default, setter(each = "file"))]
     files: Vec<(PathBuf, Vec<u8>)>,
+    #[builder(default, setter(skip))]
     _kind: PhantomData<Kind>,
 }
 
-impl<K> TestRepoBuilder<K> {
+impl<K> TestRepoBuilderBuilder<K> {
     pub fn new(parent_dir: impl AsRef<Path>) -> Self {
-        Self {
-            parent_dir: parent_dir.as_ref().to_path_buf(),
-            repo_name: "repo".to_string(),
-            description: "test repo".to_string(),
-            packs: Vec::new(),
-            #[cfg(feature = "client")]
-            local_packs: Vec::new(),
-            files: Vec::new(),
-            _kind: PhantomData,
-        }
-    }
-
-    pub fn repo_name(mut self, name: impl Into<String>) -> Self {
-        self.repo_name = name.into();
-        self
-    }
-
-    pub fn description(mut self, description: impl Into<String>) -> Self {
-        self.description = description.into();
-        self
-    }
-
-    pub fn pack(mut self, pack: PackConfig) -> Self {
-        self.packs.push(pack);
-        self
-    }
-
-    /// Add a file at a path relative to the repo root.
-    pub fn file(mut self, path: impl AsRef<Path>, contents: impl AsRef<[u8]>) -> Self {
-        self.files
-            .push((path.as_ref().to_path_buf(), contents.as_ref().to_vec()));
-        self
+        Self::default()
+            .parent_dir(parent_dir.as_ref().to_path_buf())
+            .repo_name("repo")
+            .description("test repo")
     }
 
     /// Add a file at a path relative to a pack's root directory.
@@ -102,9 +84,11 @@ impl<K> TestRepoBuilder<K> {
         path: impl AsRef<Path>,
         contents: impl AsRef<[u8]>,
     ) -> Self {
-        self.file(pack_name.as_ref().join(path), contents)
+        self.file((pack_name.as_ref().join(path), contents.as_ref().to_vec()))
     }
+}
 
+impl<K> TestRepoBuilder<K> {
     fn make_repo_config(&self, packs: HashSet<String>) -> RepoConfig {
         RepoConfig::new(self.repo_name.clone(), self.description.clone(), packs)
     }
@@ -136,8 +120,15 @@ impl<K> TestRepoBuilder<K> {
 }
 
 #[cfg(feature = "server")]
-impl TestRepoBuilder<ServerRepo> {
+impl TestRepoBuilderBuilder<ServerRepo> {
     pub async fn build(self) -> anyhow::Result<TestServerRepo> {
+        self.create()?.build_server().await
+    }
+}
+
+#[cfg(feature = "server")]
+impl TestRepoBuilder<ServerRepo> {
+    async fn build_server(self) -> anyhow::Result<TestServerRepo> {
         let pack_names = self.packs.iter().map(|pack| pack.name.clone()).collect();
         let config = self.make_repo_config(pack_names);
         let repo_path = config
@@ -155,13 +146,15 @@ impl TestRepoBuilder<ServerRepo> {
 }
 
 #[cfg(feature = "client")]
-impl TestRepoBuilder<ClientRepo> {
-    pub fn local_pack(mut self, pack: PackConfig) -> Self {
-        self.local_packs.push(pack);
-        self
-    }
-
+impl TestRepoBuilderBuilder<ClientRepo> {
     pub async fn build(self) -> anyhow::Result<TestClientRepo> {
+        self.create()?.build_client().await
+    }
+}
+
+#[cfg(feature = "client")]
+impl TestRepoBuilder<ClientRepo> {
+    async fn build_client(self) -> anyhow::Result<TestClientRepo> {
         let pack_names = self.packs.iter().map(|pack| pack.name.clone()).collect();
         let config = self.make_repo_config(pack_names);
         let repo_path = self.parent_dir.join(&self.repo_name);
@@ -227,7 +220,7 @@ mod server_tests {
                 None,
             ))
             .pack_file("core", "addons/@addon/file.txt", b"addon data".as_slice())
-            .file("media/readme.txt", b"repo data".as_slice())
+            .file(("media/readme.txt".into(), b"repo data".to_vec()))
             .build()
             .await
             .unwrap();
@@ -266,7 +259,7 @@ mod client_tests {
                 None,
             ))
             .pack_file("core", "addons/@addon/file.txt", b"addon data".as_slice())
-            .file("media/readme.txt", b"repo data".as_slice())
+            .file(("media/readme.txt".into(), b"repo data".to_vec()))
             .build()
             .await
             .unwrap();
