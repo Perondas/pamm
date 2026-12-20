@@ -11,7 +11,7 @@ pub trait GetAddonPaths {
     /// workshop and external) as absolute, canonicalized path strings, including
     /// the CDLC compat when the pack's CDLC is not installed. Fails if any of
     /// these addons cannot be found.
-    fn get_combined_canonical_addon_paths(
+    fn get_all_enabled_canonical_addon_paths(
         &self,
         pack_name: &str,
         disable_optionals: bool,
@@ -22,7 +22,7 @@ impl<T> GetAddonPaths for T
 where
     T: GetPack + GetRepoInfo + Sync,
 {
-    async fn get_combined_canonical_addon_paths(
+    async fn get_all_enabled_canonical_addon_paths(
         &self,
         pack_name: &str,
         disable_optionals: bool,
