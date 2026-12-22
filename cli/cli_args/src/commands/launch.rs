@@ -11,12 +11,12 @@ pub struct LaunchArgs {
     #[arg(long, value_enum, default_value_t = LaunchMode::Steam)]
     pub launch_type: LaunchMode,
 
-    /// Honor user settings for addon selection.
-    /// Disabling means that no optionals will be loaded,
+    /// Do not honor user settings for addon selection.
+    /// This means that no optionals will be loaded,
     /// the users selection of externals will be ignored,
     /// same for the users selection of disabled addons
-    #[arg(long, default_value = "true")]
-    pub honor_user_settings: bool,
+    #[arg(long, short, default_value = "false")]
+    pub do_not_honor_user_settings: bool,
 }
 
 #[derive(Debug, Clone, Copy, ValueEnum)]

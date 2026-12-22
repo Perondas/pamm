@@ -6,7 +6,10 @@ use std::env::current_dir;
 pub async fn launch_command(args: LaunchArgs) -> anyhow::Result<()> {
     let handle = ClientRepoHandle::open(&current_dir()?).await?;
 
-    let launch_params = LaunchParams::new(to_lib_mode(args.launch_type), args.honor_user_settings);
+    let launch_params = LaunchParams::new(
+        to_lib_mode(args.launch_type),
+        !args.do_not_honor_user_settings,
+    );
     let outcome = handle.launch_pack(&args.name, &launch_params).await?;
 
     if let Some(preset_path) = outcome.preset_path {
