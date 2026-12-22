@@ -4,8 +4,9 @@ pub mod load_settings;
 pub mod save_settings;
 
 pub struct FlutterRepoUserSettings {
-    pub(crate) remote: String,
-    pub(crate) local_packs: Vec<String>,
+    pub remote: String,
+    pub local_packs: Vec<String>,
+    pub launch_params: Vec<String>,
 }
 
 impl From<RepoUserSettings> for FlutterRepoUserSettings {
@@ -13,6 +14,7 @@ impl From<RepoUserSettings> for FlutterRepoUserSettings {
         FlutterRepoUserSettings {
             remote: settings.remote.to_string(),
             local_packs: settings.local_packs,
+            launch_params: settings.launch_params,
         }
     }
 }
@@ -25,6 +27,7 @@ impl TryFrom<FlutterRepoUserSettings> for RepoUserSettings {
         Ok(RepoUserSettings {
             remote,
             local_packs: settings.local_packs,
+            launch_params: settings.launch_params,
         })
     }
 }

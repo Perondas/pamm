@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:async';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
@@ -151,9 +152,142 @@ class _EditRepoDialogState extends State<EditRepoDialog> {
         }
 
         final current = snapshot.data?.remote ?? '';
+        final launchParams = snapshot.data?.launchParams ?? <String>[];
 
-        return _RemoteEditor(initialUrl: current, repoPath: widget.path);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _RemoteEditor(initialUrl: current, repoPath: widget.path),
+            SizedBox(height: 16),
+            _LaunchParamsEditor(
+              initialParams: launchParams,
+              repoPath: widget.path,
+            ),
+          ],
+        );
       },
+    );
+  }
+}
+
+class _LaunchParamsEditor extends StatefulWidget {
+  const _LaunchParamsEditor({
+    required this.initialParams,
+    required this.repoPath,
+  });
+
+  final List<String> initialParams;
+  final String repoPath;
+
+  @override
+  State<_LaunchParamsEditor> createState() => _LaunchParamsEditorState();
+}
+
+class _LaunchParamsEditorState extends State<_LaunchParamsEditor> {
+  late final TextEditingController _controller;
+  Timer? _saveTimer;
+  bool _isSaving = false;
+  bool _saveRequested = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialParams.join('\n'));
+    _controller.addListener(_onChanged);
+  }
+
+  @override
+  void dispose() {
+    _saveTimer?.cancel();
+    _controller.removeListener(_onChanged);
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _onChanged() {
+    _saveTimer?.cancel();
+    _saveTimer = Timer(const Duration(milliseconds: 300), _saveParams);
+  }
+
+  Future<void> _saveParams() async {
+    if (_isSaving) {
+      _saveRequested = true;
+      return;
+    }
+
+    setState(() => _isSaving = true);
+    try {
+      final params = _controller.text
+          .split('\n')
+          .map((param) => param.trim())
+          .where((param) => param.isNotEmpty)
+          .toList();
+
+      final current = await loadSettings(repoPath: widget.repoPath);
+      await saveSettings(
+        repoPath: widget.repoPath,
+        setting: FlutterRepoUserSettings(
+          remote: current.remote,
+          localPacks: current.localPacks,
+          launchParams: params,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to save launch params: $e')),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isSaving = false);
+        if (_saveRequested) {
+          _saveRequested = false;
+          _saveParams();
+        }
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Text(
+              'Global Launch Parameters:',
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+            ),
+            if (_isSaving) ...[
+              SizedBox(width: 8),
+              SizedBox(
+                width: 16,
+                height: 16,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            ],
+          ],
+        ),
+        SizedBox(height: 4),
+        Text(
+          'Enter each parameter on a new line.',
+          style: theme.textTheme.bodySmall,
+        ),
+        SizedBox(height: 8),
+        TextField(
+          controller: _controller,
+          maxLines: 6,
+          minLines: 3,
+          textAlignVertical: TextAlignVertical.top,
+          decoration: const InputDecoration(
+            border: OutlineInputBorder(),
+            hintText: 'Not set',
+          ),
+        ),
+      ],
     );
   }
 }
@@ -207,8 +341,9 @@ class _RemoteEditorState extends State<_RemoteEditor> {
     if (url.isEmpty) return false;
     final uri = Uri.tryParse(url);
     if (uri == null) return false;
-    if (!(uri.hasScheme && (uri.scheme == 'http' || uri.scheme == 'https')))
+    if (!(uri.hasScheme && (uri.scheme == 'http' || uri.scheme == 'https'))) {
       return false;
+    }
     if (uri.host.isEmpty) return false;
     return true;
   }
@@ -246,6 +381,7 @@ class _RemoteEditorState extends State<_RemoteEditor> {
         setting: FlutterRepoUserSettings(
           remote: newUrl,
           localPacks: current.localPacks,
+          launchParams: current.launchParams,
         ),
       );
       setState(() {

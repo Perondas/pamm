@@ -33,6 +33,10 @@ impl ClientRepoHandle {
         command.arg("107410"); // Arma 3 Steam App ID
         command.arg("-nolauncher");
 
+        for param in &self.user_settings().local_packs {
+            command.arg(param);
+        }
+
         for param in pack_config.client_params {
             command.arg(param);
         }

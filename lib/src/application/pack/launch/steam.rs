@@ -18,6 +18,11 @@ impl ClientRepoHandle {
 
         let (pack_config, settings) = self.get_pack_with_settings(pack_name).await?;
 
+        for param in &self.user_settings().local_packs {
+            launch_url.push_str(param);
+            launch_url.push(' ');
+        }
+
         for param in pack_config.client_params {
             launch_url.push_str(&param);
             launch_url.push(' ');

@@ -44,7 +44,12 @@ impl ClientRepoHandle {
         }
 
         let (pack_config, settings) = self.get_pack_with_settings(pack_name).await?;
-        let params = [pack_config.client_params, settings.launch_params].concat();
+        let params = [
+            self.user_settings().local_packs.clone(),
+            pack_config.client_params,
+            settings.launch_params,
+        ]
+        .concat();
 
         let preset = Preset::new(pack_name.to_string(), params, arma_mod_paths);
 
