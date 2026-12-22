@@ -45,7 +45,7 @@ impl ClientRepoHandle {
 
         let (pack_config, settings) = self.get_pack_with_settings(pack_name).await?;
         let params = [
-            self.user_settings().local_packs,
+            self.user_settings().local_packs.clone(),
             pack_config.client_params,
             settings.launch_params,
         ]
