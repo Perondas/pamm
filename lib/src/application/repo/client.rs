@@ -141,6 +141,7 @@ mod local_pack_tests {
     use super::*;
     use crate::application::pack::read::get_combined_canonical_addon_paths::GetAddonPaths;
     use crate::domain::addon::AddonSettings;
+    use crate::domain::pack::pack_config::PackConfigBuilder;
     use crate::infrastructure::progress::progress_reporter::ProgressReporter;
     use crate::support::test::repo_builder::TestClientRepoBuilder;
     use crate::support::test::test_utils::TestTempDir;
@@ -163,7 +164,7 @@ mod local_pack_tests {
     async fn repo_with_local_pack(key: &str) -> (TestTempDir, PathBuf, ClientRepoHandle) {
         let tmp = TestTempDir::new(key);
 
-        let mut core = PackConfig::new("core".to_string(), "d".to_string(), vec![], vec![], None);
+        let mut core = PackConfigBuilder::default().name("core").build().unwrap();
         core.addons.insert(
             "@core_addon".to_string(),
             AddonSettings {
@@ -183,13 +184,11 @@ mod local_pack_tests {
 
         let mut handle = ClientRepoHandle::open(&repo_path).await.unwrap();
 
-        let mut mission = PackConfig::new(
-            "my_mission".to_string(),
-            "d".to_string(),
-            vec![],
-            vec!["core".to_string()],
-            None,
-        );
+        let mut mission = PackConfigBuilder::default()
+            .name("my_mission")
+            .parents(vec!["core".into()])
+            .build()
+            .unwrap();
         mission.addons.insert(
             "@mission_addon".to_string(),
             AddonSettings {

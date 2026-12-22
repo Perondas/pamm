@@ -13,6 +13,7 @@ struct PackRow {
     name: String,
     kind: Option<&'static str>,
     status: Option<&'static str>,
+    hidden: bool,
     parents: String,
 }
 
@@ -50,6 +51,10 @@ pub async fn status_command(args: StatusArgs) -> anyhow::Result<()> {
     for name in names {
         let pack = handle.get_pack(name).await?;
 
+        if pack.hidden && !args.show_all {
+            continue;
+        }
+
         let (kind, status) = match &handle {
             RepoHandle::Client(client) => {
                 let status = if client.is_local_pack(name) {
@@ -73,6 +78,7 @@ pub async fn status_command(args: StatusArgs) -> anyhow::Result<()> {
             name: pack.name,
             kind,
             status,
+            hidden: pack.hidden,
             parents: format_parents(&pack.parents, "-"),
         });
     }
@@ -168,6 +174,15 @@ fn print_table(rows: &[PackRow]) {
         columns.push((
             "Status",
             rows.iter().map(|r| r.status.unwrap_or("-")).collect(),
+        ));
+    }
+
+    if rows.iter().any(|r| r.hidden) {
+        columns.push((
+            "Hidden",
+            rows.iter()
+                .map(|r| if r.hidden { "Yes" } else { "No" })
+                .collect(),
         ));
     }
 

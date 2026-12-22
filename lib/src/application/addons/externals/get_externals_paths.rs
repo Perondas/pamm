@@ -34,7 +34,7 @@ where
 mod tests {
     use super::*;
     use crate::application::addons::externals::ExternalAddon;
-    use crate::domain::pack::pack_config::PackConfig;
+    use crate::domain::pack::pack_config::PackConfigBuilder;
     use crate::domain::pack::pack_user_settings::PackUserSettings;
     use crate::infrastructure::fs::files::util::clean_path::canonicalize_and_clean_path;
     use crate::support::test::mock_handle::MockHandle;
@@ -44,13 +44,10 @@ mod tests {
     async fn test_get_external_addon_paths() {
         let mut mock = MockHandle::new();
 
-        let config = PackConfig::new(
-            "test_pack".to_string(),
-            "desc".to_string(),
-            vec![],
-            vec![],
-            None,
-        );
+        let config = PackConfigBuilder::default()
+            .name("test_pack")
+            .build()
+            .unwrap();
 
         let manifest_path = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
 

@@ -21,16 +21,21 @@ class PackInfo {
   final String description;
   final List<String> parents;
   final Cdlc? enabledCdlc;
+  final bool hidden;
 
   const PackInfo({
     required this.description,
     required this.parents,
     this.enabledCdlc,
+    required this.hidden,
   });
 
   @override
   int get hashCode =>
-      description.hashCode ^ parents.hashCode ^ enabledCdlc.hashCode;
+      description.hashCode ^
+      parents.hashCode ^
+      enabledCdlc.hashCode ^
+      hidden.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -39,5 +44,6 @@ class PackInfo {
           runtimeType == other.runtimeType &&
           description == other.description &&
           parents == other.parents &&
-          enabledCdlc == other.enabledCdlc;
+          enabledCdlc == other.enabledCdlc &&
+          hidden == other.hidden;
 }

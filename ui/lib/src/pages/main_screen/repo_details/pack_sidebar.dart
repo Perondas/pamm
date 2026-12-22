@@ -200,6 +200,13 @@ class _PackRow extends StatelessWidget {
                       child: const Icon(Icons.warning_amber, size: 16),
                     ),
                   ],
+                  if (info?.hidden ?? false) ...[
+                    const SizedBox(width: 8),
+                    Tooltip(
+                      message: 'Hidden',
+                      child: const Icon(Icons.hide_source, size: 16),
+                    ),
+                  ],
                 ],
               ),
             ),

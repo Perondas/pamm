@@ -49,7 +49,7 @@ fn find_workshop_addons() -> anyhow::Result<HashSet<ExternalAddon>> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::domain::pack::pack_config::PackConfig;
+    use crate::domain::pack::pack_config::PackConfigBuilder;
     use crate::domain::pack::pack_user_settings::PackUserSettings;
     use crate::support::test::mock_handle::MockHandle;
     use std::path::PathBuf;
@@ -58,13 +58,10 @@ mod tests {
     async fn test_load_externals() {
         let mut mock = MockHandle::new();
 
-        let config = PackConfig::new(
-            "test_pack".to_string(),
-            "desc".to_string(),
-            vec![],
-            vec![],
-            None,
-        );
+        let config = PackConfigBuilder::default()
+            .name("test_pack")
+            .build()
+            .unwrap();
 
         let mut settings = PackUserSettings::default();
         let external = ExternalAddon {

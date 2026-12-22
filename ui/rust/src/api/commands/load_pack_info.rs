@@ -7,6 +7,7 @@ pub struct PackInfo {
     pub description: String,
     pub parents: Vec<String>,
     pub enabled_cdlc: Option<Cdlc>,
+    pub hidden: bool,
 }
 
 #[err_wrap]
@@ -23,6 +24,7 @@ impl From<PackConfig> for PackInfo {
             description: value.description,
             parents: value.parents,
             enabled_cdlc: value.enabled_cdlc,
+            hidden: value.hidden,
         }
     }
 }

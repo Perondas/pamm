@@ -12,9 +12,9 @@ class PackStateManager with ChangeNotifier {
     required this.isLocal,
     required this.onError,
   }) {
-    checkStatus();
-    _loadDisplay();
     _loadConfig();
+    _loadDisplay();
+    checkStatus();
   }
 
   final String packName;
@@ -27,6 +27,7 @@ class PackStateManager with ChangeNotifier {
   bool? upToDate;
   PackDisplayInfo? display;
   PackInfo? info;
+  bool errorLoadingConfig = false;
 
   bool _disposed = false;
 
@@ -37,6 +38,7 @@ class PackStateManager with ChangeNotifier {
       this.info = info;
       notifyListeners();
     } catch (e) {
+      errorLoadingConfig = true;
       if (_disposed) return;
       onError('Failed to load pack info: $e');
     }

@@ -326,7 +326,7 @@ async fn get_path_to_keys(addon_path: &Path) -> anyhow::Result<Vec<PathBuf>> {
 mod tests {
     use crate::application::repo::server::ServerRepoHandle;
     use crate::domain::addon::AddonSettings;
-    use crate::domain::pack::pack_config::PackConfig;
+    use crate::domain::pack::pack_config::PackConfigBuilder;
     use crate::support::test::repo_builder::TestServerRepoBuilder;
     use crate::support::test::test_utils::TestTempDir;
     use anyhow::Context;
@@ -360,13 +360,7 @@ mod tests {
             fs::create_dir_all(server_dir.join("keys")).unwrap();
             fs::create_dir_all(server_dir.join("mpmissions")).unwrap();
 
-            let mut pack = PackConfig::new(
-                "core".to_string(),
-                "core pack".to_string(),
-                vec![],
-                vec![],
-                None,
-            );
+            let mut pack = PackConfigBuilder::default().name("core").build().unwrap();
             pack.addons.insert(
                 "@addon1".to_string(),
                 AddonSettings {
@@ -573,13 +567,7 @@ mod tests {
     #[tokio::test]
     async fn deploy_pack_requires_server_directory() {
         let tmp = TestTempDir::new("pamm_deploy_pack_requires_server_directory");
-        let mut pack = PackConfig::new(
-            "core".to_string(),
-            "core pack".to_string(),
-            vec![],
-            vec![],
-            None,
-        );
+        let mut pack = PackConfigBuilder::default().name("core").build().unwrap();
         pack.addons.insert(
             "@addon1".to_string(),
             AddonSettings {

@@ -1,7 +1,7 @@
 use crate::application::pack::read::get_pack::GetPack;
 use crate::application::pack::read::get_repo_info::GetRepoInfo;
 use crate::application::pack::write::save_pack_settings::SavePackSettings;
-use crate::domain::pack::pack_config::PackConfig;
+use crate::domain::pack::pack_config::{PackConfig, PackConfigBuilder};
 use crate::domain::pack::pack_user_settings::PackUserSettings;
 use crate::domain::repo::repo_config::RepoConfig;
 use std::path::Path;
@@ -62,13 +62,16 @@ impl MockPackBuilder<'_> {
 
 impl MockPack<'_> {
     fn register(self) {
-        let mut config = PackConfig::new(
-            self.pack_name.to_string(),
-            "desc".to_string(),
-            vec![],
-            self.parent.into_iter().map(str::to_string).collect(),
-            None,
-        );
+        let mut config = PackConfigBuilder::default()
+            .name(self.pack_name)
+            .parents(
+                self.parent
+                    .into_iter()
+                    .map(str::to_owned)
+                    .collect::<Vec<String>>(),
+            )
+            .build()
+            .unwrap();
 
         for opt in &self.optionals {
             config.addons.insert(

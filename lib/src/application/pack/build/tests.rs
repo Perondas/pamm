@@ -430,11 +430,12 @@ async fn build_removes_www_media_when_source_is_gone() {
 #[tokio::test]
 async fn build_pack_does_not_publish_workshop_addons() {
     use crate::domain::addon::AddonSettings;
+    use crate::domain::pack::pack_config::PackConfigBuilder;
     use crate::support::test::repo_builder::TestServerRepoBuilder;
 
     let tmp = TestTempDir::new("pamm_build_skips_workshop_addons");
 
-    let mut pack = PackConfig::new("core".to_string(), "desc".to_string(), vec![], vec![], None);
+    let mut pack = PackConfigBuilder::default().name("core").build().unwrap();
     pack.addons.insert(
         "@ws".to_string(),
         AddonSettings {

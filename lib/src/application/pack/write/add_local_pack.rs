@@ -109,6 +109,7 @@ impl ClientRepoHandle {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::domain::pack::pack_config::{PackConfig, PackConfigBuilder};
     use crate::domain::repo::repo_config::RepoConfig;
     use crate::domain::repo::repo_user_settings::RepoUserSettings;
     use crate::infrastructure::fs::files::fs_readable::KnownFSReadable;
@@ -127,13 +128,7 @@ mod tests {
             .repo_name("repo")
             .description("desc");
         for pack in remote_packs {
-            builder = builder.pack(PackConfig::new(
-                pack.to_string(),
-                "d".to_string(),
-                vec![],
-                vec![],
-                None,
-            ));
+            builder = builder.pack(PackConfigBuilder::default().name(*pack).build().unwrap());
         }
         let fixture = builder.build().await.unwrap();
 
@@ -141,13 +136,16 @@ mod tests {
     }
 
     fn pack(name: &str, parents: Vec<&str>) -> PackConfig {
-        PackConfig::new(
-            name.to_string(),
-            "a local pack".to_string(),
-            vec![],
-            parents.into_iter().map(|s| s.to_string()).collect(),
-            None,
-        )
+        PackConfigBuilder::default()
+            .name(name)
+            .parents(
+                parents
+                    .into_iter()
+                    .map(str::to_owned)
+                    .collect::<Vec<String>>(),
+            )
+            .build()
+            .unwrap()
     }
 
     #[tokio::test]

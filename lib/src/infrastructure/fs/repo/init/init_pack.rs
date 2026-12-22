@@ -56,18 +56,14 @@ impl PackConfig {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::domain::pack::pack_config::PackConfigBuilder;
     use crate::support::test::test_utils::TestTempDir;
 
     fn test_pack_config() -> PackConfig {
-        PackConfig {
-            name: "test_pack".to_string(),
-            description: "test pack".to_string(),
-            client_params: vec![],
-            parents: vec![],
-            addons: Default::default(),
-            customization: None,
-            enabled_cdlc: None,
-        }
+        PackConfigBuilder::default()
+            .name("test_pack")
+            .build()
+            .unwrap()
     }
 
     #[tokio::test]
