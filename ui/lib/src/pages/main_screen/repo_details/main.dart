@@ -92,19 +92,36 @@ class _RepoDetailsState extends State<RepoDetails> {
         return Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SizedBox(
-              width: 380,
-              child: PackSidebar(
-                packs: packs,
-                localPacks: localPacks,
-                showLocalPacks: mmMode,
-                selected: selected,
-                repoIconName: iconName,
-                onSelect: (pack) => setState(() {
-                  _selectedKey = _key(pack.packName, pack.isLocal);
-                }),
-                onAddLocalPack: _onAddLocalPack,
-              ),
+            ListenableBuilder(
+              listenable: Listenable.merge([...packs, ...localPacks]),
+              builder: (context, _) {
+                var filtered = packs
+                    .where(
+                      (p) =>
+                          !p.errorLoadingConfig &&
+                          (!(p.info?.hidden ?? false) ||
+                              SettingsService()
+                                  .settings
+                                  .mmSettings
+                                  .mmModeEnabled),
+                    )
+                    .toList();
+
+                return SizedBox(
+                  width: 380,
+                  child: PackSidebar(
+                    packs: filtered,
+                    localPacks: localPacks,
+                    showLocalPacks: mmMode,
+                    selected: selected,
+                    repoIconName: iconName,
+                    onSelect: (pack) => setState(() {
+                      _selectedKey = _key(pack.packName, pack.isLocal);
+                    }),
+                    onAddLocalPack: _onAddLocalPack,
+                  ),
+                );
+              },
             ),
             const VerticalDivider(width: 1, thickness: 1),
             Expanded(
