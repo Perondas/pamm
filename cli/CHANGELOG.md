@@ -3,37 +3,6 @@
 Up to 6.1.3 the cli and ui were released together under a single `v<version>` tag. Versions that changed nothing for the
 cli are left out.
 
-## 6.2.0 (2026-12-22)
-
-### Features
-
-- Added ability to disable addons via CLI
-- Replaced "Launch without optionals" with "Honor user settings"
-
-#### Added ability to hide packs
-
-Hidden packs will not be displayed to users by default. In the cli the `--show-all` flag can be used to display hidden
-packs.
-In the UI the hidden packs are shown when the mission maker mode is enabled.
-
-#### Added repo wide launch params
-
-Repo wide launch parameters can now be set. In the UI this can be found in the repo settings.
-
-#### Support multiple enabled CDLC
-
-This changes the file contents of `pack.config.json` and therefore migrates from file layout 4 to 5. While this is
-backwards compatible, the migration is irreversible.
-
-### Fixes
-
-- Lowered MAX_RANGES_PER_REQUEST to fix pipe errors when downloading PBOs with lots of changes
-- Show linux launch hint only on linux platform
-
-#### Addon order now alphabetical
-
-When toggling addons, be they externals, optionals or regular addons, the order is now alphabetical
-
 ## 6.1.2 (2026-12-14)
 
 ### Fixes
