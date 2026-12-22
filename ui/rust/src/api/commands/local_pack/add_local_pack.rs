@@ -30,7 +30,7 @@ impl From<FlutterLocalPackConfig> for PackConfig {
             Vec::default(),
             value.parents,
             value.enabled_cdlc,
-            true,
+            false,
         )
     }
 }
