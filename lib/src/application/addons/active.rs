@@ -1,6 +1,5 @@
 use crate::application::pack::read::get_pack::GetPack;
 use crate::domain::addon::PackAddon;
-use crate::domain::cdlc::Cdlc;
 use crate::domain::pack::pack_config::PackConfig;
 use crate::domain::pack::pack_user_settings::PackUserSettings;
 use crate::platform::steam::has_cdlc_installed::has_cdlc_installed;
