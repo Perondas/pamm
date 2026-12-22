@@ -151,7 +151,8 @@ class PackDetails extends StatelessWidget {
             onChanged: (value) => settingsService.update(
               (settings) => settings.mmSettings.honorUserSettings = !value,
             ),
-            hint: 'When enabled, the pack will ignore user preferences and launch with default settings. No optionals, ignores disabled addons and user enabled externals',
+            hint:
+                'When enabled, the pack will ignore user preferences and launch with default settings. No optionals, ignores disabled addons and user enabled externals',
           ),
         ],
       ],
@@ -286,10 +287,7 @@ class _CheckboxRow extends StatelessWidget {
           Text(label),
           const SizedBox(width: 8),
           if (hint != null) ...[
-             Tooltip(
-              message: hint!,
-              child: Icon(Icons.info_outline, size: 16),
-            ),
+            Tooltip(message: hint!, child: Icon(Icons.info_outline, size: 16)),
           ],
         ],
       ),
