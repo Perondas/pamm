@@ -8,6 +8,8 @@ use std::collections::HashMap;
 
 keyed!(PackConfig);
 #[derive(Debug, Serialize, Deserialize, Clone)]
+#[cfg_attr(test, derive(Default, derive_builder::Builder))]
+#[cfg_attr(test, builder(setter(into), default))]
 pub struct PackConfig {
     pub name: String,
     pub description: String,
@@ -17,6 +19,8 @@ pub struct PackConfig {
     pub customization: Option<PackCustomization>,
     #[serde(default)]
     pub enabled_cdlc: Option<Cdlc>,
+    #[serde(default)]
+    pub hidden: bool,
 }
 
 impl PackConfig {
@@ -26,6 +30,7 @@ impl PackConfig {
         client_params: Vec<String>,
         parents: Vec<String>,
         enabled_cdlc: Option<Cdlc>,
+        hidden: bool,
     ) -> Self {
         Self {
             name,
@@ -35,6 +40,7 @@ impl PackConfig {
             addons: HashMap::new(),
             customization: None,
             enabled_cdlc,
+            hidden,
         }
     }
 
@@ -107,13 +113,13 @@ mod tests {
 
     #[test]
     fn test_new_pack_config() {
-        let config = PackConfig::new(
-            "test_pack".to_string(),
-            "A test pack".to_string(),
-            vec!["-mod=1".to_string()],
-            vec!["parent_pack".to_string()],
-            None,
-        );
+        let config = PackConfigBuilder::default()
+            .name("test_pack")
+            .description("A test pack")
+            .client_params(vec!["-mod=1".into()])
+            .parents(vec!["parent_pack".into()])
+            .build()
+            .unwrap();
 
         assert_eq!(config.name, "test_pack");
         assert_eq!(config.description, "A test pack");
@@ -124,13 +130,10 @@ mod tests {
 
     #[test]
     fn test_remove_disabled_optionals() {
-        let mut config = PackConfig::new(
-            "test_pack".to_string(),
-            "desc".to_string(),
-            vec![],
-            vec![],
-            None,
-        );
+        let mut config = PackConfigBuilder::default()
+            .name("test_pack")
+            .build()
+            .unwrap();
 
         // Required addon
         config.addons.insert(
@@ -173,13 +176,10 @@ mod tests {
 
     #[test]
     fn test_active_addons() {
-        let mut config = PackConfig::new(
-            "test_pack".to_string(),
-            "desc".to_string(),
-            vec![],
-            vec![],
-            None,
-        );
+        let mut config = PackConfigBuilder::default()
+            .name("test_pack")
+            .build()
+            .unwrap();
         config
             .addons
             .insert("@required".to_string(), AddonSettings::default());
@@ -219,13 +219,10 @@ mod tests {
 
     #[test]
     fn test_cdlc_compat_addon() {
-        let mut config = PackConfig::new(
-            "test_pack".to_string(),
-            "desc".to_string(),
-            vec![],
-            vec![],
-            None,
-        );
+        let mut config = PackConfigBuilder::default()
+            .name("test_pack")
+            .build()
+            .unwrap();
         assert_eq!(config.cdlc_compat_addon(), None);
 
         config.enabled_cdlc = Some(Cdlc::GlobalMobilization);

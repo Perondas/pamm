@@ -74,7 +74,7 @@ impl ClientRepoHandle {
 mod tests {
     use crate::application::pack::read::get_repo_info::GetRepoInfo;
     use crate::application::repo::server::ServerRepoHandle;
-    use crate::domain::pack::pack_config::PackConfig;
+    use crate::domain::pack::pack_config::PackConfigBuilder;
     use crate::support::test::repo_builder::TestServerRepoBuilder;
     use crate::support::test::test_utils::TestTempDir;
 
@@ -89,7 +89,7 @@ mod tests {
             .unwrap();
         let mut server = ServerRepoHandle::open(fixture.repo_path()).await.unwrap();
 
-        let pack = PackConfig::new("core".to_string(), "c".to_string(), vec![], vec![], None);
+        let pack = PackConfigBuilder::default().name("core").build().unwrap();
         server.add_pack(&pack).await.unwrap();
 
         let repo_path = server.get_repo_path().to_path_buf();

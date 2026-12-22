@@ -1,4 +1,4 @@
-use crate::domain::pack::pack_config::PackConfig;
+use crate::domain::pack::pack_config::{PackConfig, PackConfigBuilder};
 use crate::domain::repo::repo_config::RepoConfig;
 use anyhow::{Context, ensure};
 use std::collections::HashSet;
@@ -25,13 +25,7 @@ pub type TestServerRepoBuilder = TestRepoBuilderBuilder<ServerRepo>;
 pub type TestClientRepoBuilder = TestRepoBuilderBuilder<ClientRepo>;
 
 fn default_pack() -> PackConfig {
-    PackConfig::new(
-        "core".to_string(),
-        "test pack".to_string(),
-        vec![],
-        vec![],
-        None,
-    )
+    PackConfigBuilder::default().name("core").build().unwrap()
 }
 
 #[cfg(feature = "server")]
@@ -212,13 +206,7 @@ mod server_tests {
         let fixture = TestServerRepoBuilder::new(temp_dir.path())
             .repo_name("fixture")
             .description("test server repo")
-            .pack(PackConfig::new(
-                "core".to_string(),
-                "core pack".to_string(),
-                vec![],
-                vec![],
-                None,
-            ))
+            .pack(PackConfigBuilder::default().name("core").build().unwrap())
             .pack_file("core", "addons/@addon/file.txt", b"addon data".as_slice())
             .file(("media/readme.txt".into(), b"repo data".to_vec()))
             .build()
@@ -251,13 +239,7 @@ mod client_tests {
         let fixture = TestClientRepoBuilder::new(temp_dir.path())
             .repo_name("fixture")
             .description("test client repo")
-            .pack(PackConfig::new(
-                "core".to_string(),
-                "core pack".to_string(),
-                vec![],
-                vec![],
-                None,
-            ))
+            .pack(PackConfigBuilder::default().name("core").build().unwrap())
             .pack_file("core", "addons/@addon/file.txt", b"addon data".as_slice())
             .file(("media/readme.txt".into(), b"repo data".to_vec()))
             .build()
@@ -285,13 +267,12 @@ mod client_tests {
     async fn builds_client_repo_with_local_pack() {
         let temp_dir = TestTempDir::new("pamm_test_client_repo_builder_local_pack");
         let fixture = TestClientRepoBuilder::new(temp_dir.path())
-            .local_pack(PackConfig::new(
-                "mission".to_string(),
-                "local mission".to_string(),
-                vec![],
-                vec![],
-                None,
-            ))
+            .local_pack(
+                PackConfigBuilder::default()
+                    .name("mission")
+                    .build()
+                    .unwrap(),
+            )
             .pack_file(
                 "mission",
                 "addons/@addon/file.txt",
