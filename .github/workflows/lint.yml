@@ -16,6 +16,10 @@ on:
   # Allows release.yml to reuse these jobs instead of duplicating them.
   workflow_call:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 env:
   CARGO_TERM_COLOR: always
 
