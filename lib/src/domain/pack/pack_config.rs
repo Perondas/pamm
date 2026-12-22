@@ -46,6 +46,17 @@ impl PackConfig {
         })
     }
 
+    pub fn mandatory_addons<'a>(&'a self) -> impl Iterator<Item = PackAddon> + 'a {
+        self.addons
+            .iter()
+            .filter(|(_, settings)| !settings.is_optional)
+            .map(|(name, settings)| PackAddon {
+                pack_name: self.name.clone(),
+                name: name.clone(),
+                settings: settings.clone(),
+            })
+    }
+
     /// The pack's own addons that take part in a launch: every required addon,
     /// plus the optionals enabled in `user_settings`. Excluding disabled addons.
     /// Inherited addons are not included.

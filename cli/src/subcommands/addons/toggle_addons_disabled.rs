@@ -10,7 +10,7 @@ pub async fn toggle_addons_disabled(args: ToggleAddonDisabledArgs) -> anyhow::Re
 
     let (config, mut settings) = handle.get_pack_with_settings(&args.name).await?;
 
-    let mut all_addons = config.all_addons().collect::<Vec<_>>();
+    let mut all_addons = config.mandatory_addons().collect::<Vec<_>>();
     all_addons.sort_by_key(|a| a.name.to_lowercase());
 
     if all_addons.is_empty() {

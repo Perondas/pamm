@@ -13,7 +13,7 @@ pub async fn load_addons_with_disabled_status(
     let (config, settings) = handle.get_pack_with_settings(&pack_name).await?;
 
     let addons = config
-        .all_addons()
+        .mandatory_addons()
         .map(|a| Addon {
             name: a.name.clone(),
             disabled: settings.disabled_addons.contains(&a.name),
