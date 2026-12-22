@@ -6,6 +6,8 @@ pub struct RepoUserSettings {
     pub remote: Url,
     #[serde(default)]
     pub local_packs: Vec<String>,
+    #[serde(default)]
+    pub launch_params: Vec<String>,
 }
 
 impl RepoUserSettings {
@@ -13,6 +15,7 @@ impl RepoUserSettings {
         RepoUserSettings {
             remote,
             local_packs: Vec::default(),
+            launch_params: Vec::default(),
         }
     }
 
