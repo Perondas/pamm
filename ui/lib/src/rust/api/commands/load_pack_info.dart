@@ -20,13 +20,13 @@ Future<PackInfo> loadPackInfo({
 class PackInfo {
   final String description;
   final List<String> parents;
-  final Cdlc? enabledCdlc;
+  final List<Cdlc> enabledCdlc;
   final bool hidden;
 
   const PackInfo({
     required this.description,
     required this.parents,
-    this.enabledCdlc,
+    required this.enabledCdlc,
     required this.hidden,
   });
 

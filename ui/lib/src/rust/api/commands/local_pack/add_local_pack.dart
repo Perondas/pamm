@@ -29,12 +29,12 @@ enum Cdlc {
 class FlutterLocalPackConfig {
   final String name;
   final List<String> parents;
-  final Cdlc? enabledCdlc;
+  final List<Cdlc> enabledCdlc;
 
   const FlutterLocalPackConfig({
     required this.name,
     required this.parents,
-    this.enabledCdlc,
+    required this.enabledCdlc,
   });
 
   @override

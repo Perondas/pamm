@@ -76,10 +76,9 @@ fn migrate_pack_config(config_path: &Path) -> anyhow::Result<()> {
 
     object.insert("parents".to_string(), parents.into());
 
-    // Round-trip through PackConfig so the result is known to load and keeps
-    // the usual field order.
-    let config: PackConfig = serde_json::from_value(value)?;
-    fs::write(config_path, serde_json::to_string_pretty(&config)?)?;
+    // Keep this migration independent of newer pack-config fields; the next
+    // migration handles the legacy CDLC value.
+    fs::write(config_path, serde_json::to_string_pretty(&value)?)?;
 
     Ok(())
 }
@@ -112,8 +111,12 @@ mod tests {
 
     fn read_parents(repo_path: &Path, pack: &str) -> Vec<String> {
         let content = fs::read_to_string(repo_path.join(pack).join("pack.config.json")).unwrap();
-        let config: PackConfig = serde_json::from_str(&content).unwrap();
-        config.parents
+        serde_json::from_str::<Value>(&content).unwrap()["parents"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|parent| parent.as_str().unwrap().to_string())
+            .collect()
     }
 
     fn repo_config(packs: &[&str]) -> RepoConfig {

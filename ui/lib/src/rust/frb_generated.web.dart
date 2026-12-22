@@ -146,9 +146,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   bool dco_decode_bool(dynamic raw);
 
   @protected
-  Cdlc dco_decode_box_autoadd_cdlc(dynamic raw);
-
-  @protected
   FlutterLocalPackConfig dco_decode_box_autoadd_flutter_local_pack_config(
     dynamic raw,
   );
@@ -218,6 +215,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<Addon> dco_decode_list_addon(dynamic raw);
 
   @protected
+  List<Cdlc> dco_decode_list_cdlc(dynamic raw);
+
+  @protected
   List<DiffResult> dco_decode_list_diff_result(dynamic raw);
 
   @protected
@@ -248,9 +248,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   String? dco_decode_opt_String(dynamic raw);
-
-  @protected
-  Cdlc? dco_decode_opt_box_autoadd_cdlc(dynamic raw);
 
   @protected
   LinuxSetupInfo? dco_decode_opt_box_autoadd_linux_setup_info(dynamic raw);
@@ -395,9 +392,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   bool sse_decode_bool(SseDeserializer deserializer);
 
   @protected
-  Cdlc sse_decode_box_autoadd_cdlc(SseDeserializer deserializer);
-
-  @protected
   FlutterLocalPackConfig sse_decode_box_autoadd_flutter_local_pack_config(
     SseDeserializer deserializer,
   );
@@ -477,6 +471,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<Addon> sse_decode_list_addon(SseDeserializer deserializer);
 
   @protected
+  List<Cdlc> sse_decode_list_cdlc(SseDeserializer deserializer);
+
+  @protected
   List<DiffResult> sse_decode_list_diff_result(SseDeserializer deserializer);
 
   @protected
@@ -509,9 +506,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   String? sse_decode_opt_String(SseDeserializer deserializer);
-
-  @protected
-  Cdlc? sse_decode_opt_box_autoadd_cdlc(SseDeserializer deserializer);
 
   @protected
   LinuxSetupInfo? sse_decode_opt_box_autoadd_linux_setup_info(
@@ -679,9 +673,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_bool(bool self, SseSerializer serializer);
 
   @protected
-  void sse_encode_box_autoadd_cdlc(Cdlc self, SseSerializer serializer);
-
-  @protected
   void sse_encode_box_autoadd_flutter_local_pack_config(
     FlutterLocalPackConfig self,
     SseSerializer serializer,
@@ -776,6 +767,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_addon(List<Addon> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_cdlc(List<Cdlc> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_diff_result(
     List<DiffResult> self,
     SseSerializer serializer,
@@ -825,9 +819,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_opt_String(String? self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_opt_box_autoadd_cdlc(Cdlc? self, SseSerializer serializer);
 
   @protected
   void sse_encode_opt_box_autoadd_linux_setup_info(

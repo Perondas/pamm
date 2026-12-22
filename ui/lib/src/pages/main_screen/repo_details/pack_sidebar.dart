@@ -192,11 +192,11 @@ class _PackRow extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (info?.enabledCdlc != null) ...[
+                  if (!(info?.enabledCdlc.isEmpty ?? false)) ...[
                     const SizedBox(width: 8),
                     Tooltip(
                       message:
-                          'CDLC: ${info!.enabledCdlc!.toString().split('.').last}',
+                          'CDLC: ${info!.enabledCdlc.map((v) => v.toString().split('.').last).join(', ')}',
                       child: const Icon(Icons.warning_amber, size: 16),
                     ),
                   ],

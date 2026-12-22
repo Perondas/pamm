@@ -19,7 +19,7 @@ pub async fn add_local_pack(
 pub struct FlutterLocalPackConfig {
     pub name: String,
     pub parents: Vec<String>,
-    pub enabled_cdlc: Option<Cdlc>,
+    pub enabled_cdlc: Vec<Cdlc>,
 }
 
 impl From<FlutterLocalPackConfig> for PackConfig {

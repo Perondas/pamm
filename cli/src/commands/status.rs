@@ -108,7 +108,11 @@ async fn pack_status(handle: &RepoHandle, pack_name: &str) -> anyhow::Result<()>
     println!("Parents: {}", format_parents(&pack.parents, "None"));
     println!(
         "CDLC: {}",
-        pack.enabled_cdlc.as_ref().map_or("None", Cdlc::name)
+        pack.enabled_cdlc
+            .iter()
+            .map(Cdlc::name)
+            .collect::<Vec<_>>()
+            .join(", ")
     );
 
     if let RepoHandle::Client(client) = handle {

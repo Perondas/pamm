@@ -224,14 +224,14 @@ class PackDetails extends StatelessWidget {
                 description.isEmpty ? 'No description' : description,
                 style: muted,
               ),
-              if (pack.info?.enabledCdlc != null) ...[
+              if (!(pack.info?.enabledCdlc.isEmpty ?? false)) ...[
                 const SizedBox(height: 12),
                 Row(
                   children: [
                     const Icon(Icons.warning_amber, size: 16),
                     const SizedBox(width: 6),
                     Text(
-                      'CDLC: ${pack.info!.enabledCdlc!.toString().split('.').last}',
+                      'CDLC: ${pack.info!.enabledCdlc.map((v) => v.toString().split('.').last).join(', ')}',
                       style: muted,
                     ),
                   ],

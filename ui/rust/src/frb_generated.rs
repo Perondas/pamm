@@ -1885,9 +1885,7 @@ impl SseDecode for crate::api::commands::local_pack::add_local_pack::FlutterLoca
         let mut var_name = <String>::sse_decode(deserializer);
         let mut var_parents = <Vec<String>>::sse_decode(deserializer);
         let mut var_enabledCdlc =
-            <Option<crate::api::commands::local_pack::add_local_pack::Cdlc>>::sse_decode(
-                deserializer,
-            );
+            <Vec<crate::api::commands::local_pack::add_local_pack::Cdlc>>::sse_decode(deserializer);
         return crate::api::commands::local_pack::add_local_pack::FlutterLocalPackConfig {
             name: var_name,
             parents: var_parents,
@@ -1988,6 +1986,20 @@ impl SseDecode
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
             ans_.push(<crate::api::commands::disabled_addons::load_addons_with_disabled_status::Addon>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::commands::local_pack::add_local_pack::Cdlc> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(
+                <crate::api::commands::local_pack::add_local_pack::Cdlc>::sse_decode(deserializer),
+            );
         }
         return ans_;
     }
@@ -2131,19 +2143,6 @@ impl SseDecode for Option<String> {
     }
 }
 
-impl SseDecode for Option<crate::api::commands::local_pack::add_local_pack::Cdlc> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        if (<bool>::sse_decode(deserializer)) {
-            return Some(
-                <crate::api::commands::local_pack::add_local_pack::Cdlc>::sse_decode(deserializer),
-            );
-        } else {
-            return None;
-        }
-    }
-}
-
 impl SseDecode for Option<crate::api::commands::linux_setup::LinuxSetupInfo> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -2215,9 +2214,7 @@ impl SseDecode for crate::api::commands::load_pack_info::PackInfo {
         let mut var_description = <String>::sse_decode(deserializer);
         let mut var_parents = <Vec<String>>::sse_decode(deserializer);
         let mut var_enabledCdlc =
-            <Option<crate::api::commands::local_pack::add_local_pack::Cdlc>>::sse_decode(
-                deserializer,
-            );
+            <Vec<crate::api::commands::local_pack::add_local_pack::Cdlc>>::sse_decode(deserializer);
         let mut var_hidden = <bool>::sse_decode(deserializer);
         return crate::api::commands::load_pack_info::PackInfo {
             description: var_description,
@@ -3261,7 +3258,7 @@ impl SseEncode for crate::api::commands::local_pack::add_local_pack::FlutterLoca
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.name, serializer);
         <Vec<String>>::sse_encode(self.parents, serializer);
-        <Option<crate::api::commands::local_pack::add_local_pack::Cdlc>>::sse_encode(
+        <Vec<crate::api::commands::local_pack::add_local_pack::Cdlc>>::sse_encode(
             self.enabled_cdlc,
             serializer,
         );
@@ -3349,6 +3346,16 @@ impl SseEncode
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <crate::api::commands::disabled_addons::load_addons_with_disabled_status::Addon>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::commands::local_pack::add_local_pack::Cdlc> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::commands::local_pack::add_local_pack::Cdlc>::sse_encode(item, serializer);
         }
     }
 }
@@ -3464,16 +3471,6 @@ impl SseEncode for Option<String> {
     }
 }
 
-impl SseEncode for Option<crate::api::commands::local_pack::add_local_pack::Cdlc> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <bool>::sse_encode(self.is_some(), serializer);
-        if let Some(value) = self {
-            <crate::api::commands::local_pack::add_local_pack::Cdlc>::sse_encode(value, serializer);
-        }
-    }
-}
-
 impl SseEncode for Option<crate::api::commands::linux_setup::LinuxSetupInfo> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -3528,7 +3525,7 @@ impl SseEncode for crate::api::commands::load_pack_info::PackInfo {
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.description, serializer);
         <Vec<String>>::sse_encode(self.parents, serializer);
-        <Option<crate::api::commands::local_pack::add_local_pack::Cdlc>>::sse_encode(
+        <Vec<crate::api::commands::local_pack::add_local_pack::Cdlc>>::sse_encode(
             self.enabled_cdlc,
             serializer,
         );
