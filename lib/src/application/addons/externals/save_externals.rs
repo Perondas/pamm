@@ -38,7 +38,7 @@ mod tests {
     async fn test_save_externals() {
         let mut mock = MockHandle::new();
 
-        mock.mock_pack("test_pack", None, &[], &[], &[]);
+        mock.mock_pack("test_pack").build();
 
         mock.expect_save_pack_settings()
             .withf(|pack_name, settings| {
@@ -61,7 +61,7 @@ mod tests {
     async fn test_save_externals_invalid_path() {
         let mut mock = MockHandle::new();
 
-        mock.mock_pack("test_pack", None, &[], &[], &[]);
+        mock.mock_pack("test_pack").build();
 
         let external = ExternalAddon::new("/path/that/never/will/exist");
 

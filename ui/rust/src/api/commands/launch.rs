@@ -7,13 +7,13 @@ pub async fn launch(
     repo_dir: String,
     pack_name: String,
     launch_type: LaunchType,
-    disable_optionals: bool,
+    honor_user_settings: bool,
 ) -> anyhow::Result<()> {
     let repo_dir = Path::new(&repo_dir);
 
     let handle = ClientRepoHandle::open(repo_dir).await?;
 
-    let launch_params = LaunchParams::new(launch_type.into(), disable_optionals);
+    let launch_params = LaunchParams::new(launch_type.into(), honor_user_settings);
 
     handle.launch_pack(&pack_name, &launch_params).await?;
 

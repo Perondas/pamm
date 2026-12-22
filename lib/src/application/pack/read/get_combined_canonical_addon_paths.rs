@@ -11,10 +11,10 @@ pub trait GetAddonPaths {
     /// workshop and external) as absolute, canonicalized path strings, including
     /// the CDLC compat when the pack's CDLC is not installed. Fails if any of
     /// these addons cannot be found.
-    fn get_combined_canonical_addon_paths(
+    fn get_all_canonical_addon_paths(
         &self,
         pack_name: &str,
-        disable_optionals: bool,
+        honor_user_settings: bool,
     ) -> impl Future<Output = anyhow::Result<HashSet<String>>> + Send;
 }
 
@@ -22,17 +22,17 @@ impl<T> GetAddonPaths for T
 where
     T: GetPack + GetRepoInfo + Sync,
 {
-    async fn get_combined_canonical_addon_paths(
+    async fn get_all_canonical_addon_paths(
         &self,
         pack_name: &str,
-        disable_optionals: bool,
+        honor_user_settings: bool,
     ) -> anyhow::Result<HashSet<String>> {
         log::debug!("Resolving canonical addon paths for pack '{}'", pack_name);
 
         let repo_path = self.get_repo_path();
 
         let mut addons = self
-            .get_launch_addons(pack_name, !disable_optionals)
+            .get_launch_addons(pack_name, honor_user_settings)
             .await?
             .iter()
             .map(|addon| {
@@ -46,11 +46,13 @@ where
             })
             .collect::<anyhow::Result<HashSet<_>>>()?;
 
-        addons.extend(
-            self.get_externals_paths(pack_name)
-                .await
-                .context(anyhow!("Failed to read external addons"))?,
-        );
+        if honor_user_settings {
+            addons.extend(
+                self.get_externals_paths(pack_name)
+                    .await
+                    .context(anyhow!("Failed to read external addons"))?,
+            );
+        }
 
         Ok(addons)
     }

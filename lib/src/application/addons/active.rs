@@ -8,13 +8,13 @@ use anyhow::Context;
 
 pub trait GetActiveAddons {
     /// Gets the addons that take part in launching the pack: the required
-    /// addons of the pack and all of its ancestors, plus their enabled optionals
-    /// when `include_optionals` is set. Own addons first, then each ancestor's
+    /// addons of the pack and all of its ancestors, plus their enabled optionals minus disabled addons
+    /// when `honor_user_settings` is set. Own addons first, then each ancestor's
     /// in turn.
     fn get_active_addons(
         &self,
         pack_name: &str,
-        include_optionals: bool,
+        honor_user_settings: bool,
     ) -> impl Future<Output = anyhow::Result<Vec<PackAddon>>> + Send;
 
     /// Like [`GetActiveAddons::get_active_addons`], plus the compat for the
@@ -23,7 +23,7 @@ pub trait GetActiveAddons {
     fn get_launch_addons(
         &self,
         pack_name: &str,
-        include_optionals: bool,
+        honor_user_settings: bool,
     ) -> impl Future<Output = anyhow::Result<Vec<PackAddon>>> + Send;
 }
 
@@ -34,12 +34,12 @@ where
     async fn get_active_addons(
         &self,
         pack_name: &str,
-        include_optionals: bool,
+        honor_user_settings: bool,
     ) -> anyhow::Result<Vec<PackAddon>> {
         let addons = walk_packs(self, pack_name, |handle, name| async move {
             // Without optionals the user settings are irrelevant, so don't
             // require them (the server has none).
-            let (config, settings) = if include_optionals {
+            let (config, settings) = if honor_user_settings {
                 handle.get_pack_with_settings(&name).await?
             } else {
                 (handle.get_pack(&name).await?, PackUserSettings::default())
@@ -60,9 +60,11 @@ where
     async fn get_launch_addons(
         &self,
         pack_name: &str,
-        include_optionals: bool,
+        honor_user_settings: bool,
     ) -> anyhow::Result<Vec<PackAddon>> {
-        let mut addons = self.get_active_addons(pack_name, include_optionals).await?;
+        let mut addons = self
+            .get_active_addons(pack_name, honor_user_settings)
+            .await?;
 
         let config = self.get_pack(pack_name).await?;
         addons.extend(needed_cdlc_compat(&config)?);
@@ -107,20 +109,18 @@ mod tests {
     #[tokio::test]
     async fn includes_required_and_enabled_optionals_of_the_whole_chain() {
         let mut mock = MockHandle::new();
-        mock.mock_pack(
-            "child",
-            Some("parent"),
-            &["@child_opt_on", "@child_opt_off"],
-            &["@child_req"],
-            &["@child_opt_on"],
-        );
-        mock.mock_pack(
-            "parent",
-            None,
-            &["@parent_opt_on"],
-            &["@parent_req"],
-            &["@parent_opt_on"],
-        );
+        mock.mock_pack("child")
+            .parent("parent")
+            .optional("@child_opt_on")
+            .optional("@child_opt_off")
+            .required("@child_req")
+            .enabled_optional("@child_opt_on")
+            .build();
+        mock.mock_pack("parent")
+            .optional("@parent_opt_on")
+            .required("@parent_req")
+            .enabled_optional("@parent_opt_on")
+            .build();
 
         let addons = mock.get_active_addons("child", true).await.unwrap();
 
@@ -138,26 +138,53 @@ mod tests {
     #[tokio::test]
     async fn leaves_out_optionals_when_asked() {
         let mut mock = MockHandle::new();
-        mock.mock_pack(
-            "child",
-            Some("parent"),
-            &["@child_opt"],
-            &["@child_req"],
-            &["@child_opt"],
-        );
-        mock.mock_pack(
-            "parent",
-            None,
-            &["@parent_opt"],
-            &["@parent_req"],
-            &["@parent_opt"],
-        );
+        mock.mock_pack("child")
+            .parent("parent")
+            .optional("@child_opt")
+            .required("@child_req")
+            .enabled_optional("@child_opt")
+            .build();
+        mock.mock_pack("parent")
+            .optional("@parent_opt")
+            .required("@parent_req")
+            .enabled_optional("@parent_opt")
+            .build();
 
         let addons = mock.get_active_addons("child", false).await.unwrap();
 
         assert_eq!(
             names(&addons),
             vec![("child", "@child_req"), ("parent", "@parent_req")]
+        );
+    }
+
+    #[tokio::test]
+    async fn leaves_out_disabled_addons_when_asked() {
+        let mut mock = MockHandle::new();
+        mock.mock_pack("child")
+            .parent("parent")
+            .optional("@child_opt")
+            .required("@child_req")
+            .required("@should_be_disabled")
+            .disabled_addon("@should_be_disabled")
+            .enabled_optional("@child_opt")
+            .build();
+        mock.mock_pack("parent")
+            .optional("@parent_opt")
+            .required("@parent_req")
+            .enabled_optional("@parent_opt")
+            .build();
+
+        let addons = mock.get_active_addons("child", true).await.unwrap();
+
+        assert_eq!(
+            names(&addons),
+            vec![
+                ("child", "@child_opt"),
+                ("child", "@child_req"),
+                ("parent", "@parent_opt"),
+                ("parent", "@parent_req")
+            ]
         );
     }
 }

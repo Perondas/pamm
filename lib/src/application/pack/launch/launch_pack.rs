@@ -19,14 +19,14 @@ pub enum LaunchMode {
 #[derive(Debug)]
 pub struct LaunchParams {
     mode: LaunchMode,
-    disable_optionals: bool,
+    honor_user_settings: bool,
 }
 
 impl LaunchParams {
     pub fn new(mode: LaunchMode, disable_optionals: bool) -> Self {
         Self {
             mode,
-            disable_optionals,
+            honor_user_settings: disable_optionals,
         }
     }
 }
@@ -42,7 +42,7 @@ impl ClientRepoHandle {
         let cdlc = self.get_pack(pack_name).await?.enabled_cdlc;
 
         let addon_paths = self
-            .get_combined_canonical_addon_paths(pack_name, params.disable_optionals)
+            .get_all_canonical_addon_paths(pack_name, params.honor_user_settings)
             .await?;
 
         debug!(

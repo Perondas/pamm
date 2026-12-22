@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:pamm_ui/src/pages/main_screen/repo_details/disabled_addons_list.dart';
 import 'package:pamm_ui/src/pages/main_screen/repo_details/optionals_list.dart';
 
 import 'externals_list.dart';
@@ -26,7 +27,7 @@ class _EditPackDialogState extends State<EditPackDialog> {
         width: 600,
         height: 600,
         child: DefaultTabController(
-          length: 3,
+          length: 4,
           child: Column(
             children: [
               const TabBar(
@@ -34,6 +35,7 @@ class _EditPackDialogState extends State<EditPackDialog> {
                   Tab(text: 'Optionals'),
                   Tab(text: 'Externals'),
                   Tab(text: 'Launch Params'),
+                  Tab(text: 'Disabled Addons'),
                 ],
               ),
               Expanded(
@@ -42,6 +44,7 @@ class _EditPackDialogState extends State<EditPackDialog> {
                     OptionalsList(widget.repoPath, widget.packName),
                     ExternalsList(widget.repoPath, widget.packName),
                     ParamsForm(widget.repoPath, widget.packName),
+                    DisabledAddonsList(widget.repoPath, widget.packName),
                   ],
                 ),
               ),

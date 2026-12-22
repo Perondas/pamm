@@ -146,11 +146,13 @@ class PackDetails extends StatelessWidget {
         if (mmSettings.mmModeEnabled) ...[
           const SizedBox(height: 12),
           _CheckboxRow(
-            label: 'Launch without optionals',
-            value: mmSettings.launchWithoutOptionals,
+            label: 'Launch without user preferences',
+            value: !mmSettings.honorUserSettings,
             onChanged: (value) => settingsService.update(
-              (settings) => settings.mmSettings.launchWithoutOptionals = value,
+              (settings) => settings.mmSettings.honorUserSettings = !value,
             ),
+            hint:
+                'When enabled, the pack will ignore user preferences and launch with default settings. No optionals, ignores disabled addons and user enabled externals',
           ),
         ],
       ],
@@ -261,11 +263,13 @@ class _CheckboxRow extends StatelessWidget {
     required this.label,
     required this.value,
     required this.onChanged,
+    this.hint,
   });
 
   final String label;
   final bool value;
   final ValueChanged<bool> onChanged;
+  final String? hint;
 
   @override
   Widget build(BuildContext context) {
@@ -282,6 +286,9 @@ class _CheckboxRow extends StatelessWidget {
           ),
           Text(label),
           const SizedBox(width: 8),
+          if (hint != null) ...[
+            Tooltip(message: hint!, child: Icon(Icons.info_outline, size: 16)),
+          ],
         ],
       ),
     );

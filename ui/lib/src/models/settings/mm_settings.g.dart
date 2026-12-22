@@ -8,11 +8,11 @@ part of 'mm_settings.dart';
 
 MmSettings _$MmSettingsFromJson(Map<String, dynamic> json) => MmSettings(
   mmModeEnabled: json['mmModeEnabled'] as bool? ?? false,
-  launchWithoutOptionals: json['launchWithoutOptionals'] as bool? ?? false,
+  honorUserSettings: json['honorUserSettings'] as bool? ?? true,
 );
 
 Map<String, dynamic> _$MmSettingsToJson(MmSettings instance) =>
     <String, dynamic>{
       'mmModeEnabled': instance.mmModeEnabled,
-      'launchWithoutOptionals': instance.launchWithoutOptionals,
+      'honorUserSettings': instance.honorUserSettings,
     };

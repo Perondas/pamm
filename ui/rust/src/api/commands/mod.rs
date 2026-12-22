@@ -1,4 +1,5 @@
 pub mod delete_pack_content;
+pub mod disabled_addons;
 pub mod externals;
 pub mod get_remote_repo_info;
 pub mod init_from_remote;

@@ -5,6 +5,7 @@ use crate::commands::launch::LaunchArgs;
 use crate::commands::status::StatusArgs;
 use crate::commands::sync_pack::SyncPackArgs;
 use crate::commands::sync_this_only_pack::SyncThisOnlyPackArgs;
+use crate::subcommands::addons::AddonArgs;
 use crate::subcommands::externals::ExternalsArgs;
 use crate::subcommands::local_packs::LocalPacksArgs;
 use crate::subcommands::optionals::OptionalArgs;
@@ -40,4 +41,5 @@ pub enum AppSubcommand {
     Deploy(DeployArgs),
     Status(StatusArgs),
     Pack(PackArgs),
+    Addons(AddonArgs),
 }

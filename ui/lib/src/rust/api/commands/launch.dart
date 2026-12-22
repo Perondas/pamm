@@ -12,12 +12,12 @@ Future<void> launch({
   required String repoDir,
   required String packName,
   required LaunchType launchType,
-  required bool disableOptionals,
+  required bool honorUserSettings,
 }) => RustLib.instance.api.crateApiCommandsLaunchLaunch(
   repoDir: repoDir,
   packName: packName,
   launchType: launchType,
-  disableOptionals: disableOptionals,
+  honorUserSettings: honorUserSettings,
 );
 
 enum LaunchType { steam, file }

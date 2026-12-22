@@ -43,13 +43,12 @@ mod tests {
     async fn test_load_optionals() {
         let mut mock_get_pack = MockHandle::new();
 
-        mock_get_pack.mock_pack(
-            "test_pack",
-            None,
-            &["@opt_addon"],
-            &["@req_addon"],
-            &["@opt_addon"],
-        );
+        mock_get_pack
+            .mock_pack("test_pack")
+            .optional("@opt_addon")
+            .required("@req_addon")
+            .enabled_optional("@opt_addon")
+            .build();
 
         let optionals = mock_get_pack.get_optionals("test_pack").await.unwrap();
 
@@ -62,15 +61,17 @@ mod tests {
     async fn test_load_optionals_with_parent() {
         let mut mock_get_pack = MockHandle::new();
 
-        mock_get_pack.mock_pack(
-            "child_pack",
-            Some("parent_pack"),
-            &["@child_opt"],
-            &[],
-            &["@child_opt"],
-        );
+        mock_get_pack
+            .mock_pack("child_pack")
+            .parent("parent_pack")
+            .optional("@child_opt")
+            .enabled_optional("@child_opt")
+            .build();
 
-        mock_get_pack.mock_pack("parent_pack", None, &["@parent_opt"], &[], &[]);
+        mock_get_pack
+            .mock_pack("parent_pack")
+            .optional("@parent_opt")
+            .build();
 
         let mut optionals = mock_get_pack.get_optionals("child_pack").await.unwrap();
 

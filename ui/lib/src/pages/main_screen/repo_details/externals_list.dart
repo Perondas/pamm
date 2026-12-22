@@ -7,9 +7,9 @@ import 'package:pamm_ui/src/rust/api/commands/externals/load_externals.dart';
 import 'package:pamm_ui/src/rust/api/commands/externals/save_externals.dart';
 
 class ExternalsList extends StatefulWidget {
-  const ExternalsList(this.repotPath, this.packName, {super.key});
+  const ExternalsList(this.repoPath, this.packName, {super.key});
 
-  final String repotPath;
+  final String repoPath;
   final String packName;
 
   @override
@@ -30,7 +30,7 @@ class _ExternalsListState extends State<ExternalsList> {
     setState(() => loading = true);
     try {
       final externals = await loadExternals(
-        repotPath: widget.repotPath,
+        repoPath: widget.repoPath,
         packName: widget.packName,
       );
       externals.sort((a, b) {
@@ -54,7 +54,7 @@ class _ExternalsListState extends State<ExternalsList> {
   Future<void> _saveExternals() async {
     try {
       await saveExternals(
-        repoPath: widget.repotPath,
+        repoPath: widget.repoPath,
         packName: widget.packName,
         externals: externals,
       );

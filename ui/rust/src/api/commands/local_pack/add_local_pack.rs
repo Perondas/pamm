@@ -8,9 +8,9 @@ pub async fn add_local_pack(
     repo_path: String,
     config: FlutterLocalPackConfig,
 ) -> anyhow::Result<()> {
-    let repot_path = std::path::Path::new(&repo_path);
+    let repo_path = std::path::Path::new(&repo_path);
 
-    let mut handle = ClientRepoHandle::open(repot_path).await?;
+    let mut handle = ClientRepoHandle::open(repo_path).await?;
 
     handle.add_local_pack(&config.into()).await
 }

@@ -9,6 +9,12 @@ pub async fn toggle_externals_command(args: ToggleExternalsArgs) -> anyhow::Resu
     let handle = ClientRepoHandle::open(&current_dir()?).await?;
 
     let mut externals = handle.get_all_stored_externals(&args.name).await?;
+    externals.sort_by_key(|a| {
+        a.name
+            .as_ref()
+            .map(|n| n.to_lowercase())
+            .unwrap_or_default()
+    });
 
     if externals.is_empty() {
         println!("No externals to toggle.");
