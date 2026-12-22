@@ -1,3 +1,4 @@
+pub mod addons;
 pub mod externals;
 #[cfg(target_os = "linux")]
 pub mod linux;

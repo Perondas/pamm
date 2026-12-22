@@ -8,10 +8,15 @@ pub async fn toggle_optionals_command(args: ToggleOptionalsArgs) -> anyhow::Resu
     let handle = ClientRepoHandle::open(&current_dir()?).await?;
 
     let mut optionals = handle.get_optionals(&args.name).await?;
+    optionals.sort_by_key(|a| a.name.to_lowercase());
 
     let selection = dialoguer::MultiSelect::new()
         .with_prompt("What optionals to enable?")
-        .items(optionals.iter().map(|o| o.name.to_owned()))
+        .items(
+            optionals
+                .iter()
+                .map(|a| <String as AsRef<str>>::as_ref(&a.name)),
+        )
         .defaults(&optionals.iter().map(|e| e.enabled).collect::<Vec<_>>())
         .interact()?;
 

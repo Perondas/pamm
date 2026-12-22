@@ -12,7 +12,7 @@ pub struct PackArgs {
 }
 
 #[derive(Debug, Subcommand)]
-/// Manage local packs
+/// Manage packs
 pub enum PackSubcommand {
     Add(AddPackArgs),
     Clear(ClearPackArgs),

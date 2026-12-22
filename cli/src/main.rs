@@ -12,6 +12,7 @@ use crate::commands::launch::launch_command;
 use crate::commands::status::status_command;
 use crate::commands::sync_pack::sync_pack_command;
 use crate::commands::sync_this_only_pack::sync_this_pack_only_command;
+use crate::subcommands::addons::toggle_addons_disabled::toggle_addons_disabled;
 use crate::subcommands::externals::remove_external::remove_external_command;
 use crate::subcommands::local_packs::remove_local_pack::remove_local_pack_command;
 use crate::subcommands::pack::clear_pack::clear_pack_command;
@@ -19,6 +20,7 @@ use anyhow::Result;
 use clap::Parser;
 use log::{debug, trace};
 use pamm_cli_args::args::{AppSubcommand, Args};
+use pamm_cli_args::subcommands::addons::AddonsSubcommand;
 use pamm_cli_args::subcommands::externals::ExternalsSubcommand;
 use pamm_cli_args::subcommands::local_packs::LocalPacksSubcommand;
 use pamm_cli_args::subcommands::optionals::OptionalsSubcommand;
@@ -88,6 +90,9 @@ async fn main() -> Result<()> {
         AppSubcommand::Pack(args) => match args.command {
             PackSubcommand::Add(args) => add_pack_command(args).await,
             PackSubcommand::Clear(args) => clear_pack_command(args).await,
+        },
+        AppSubcommand::Addons(args) => match args.command {
+            AddonsSubcommand::Disable(args) => toggle_addons_disabled(args).await,
         },
     }
 }
