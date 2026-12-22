@@ -7,27 +7,27 @@ import '../../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 Future<List<String>> getLaunchParams({
-  required String repotPath,
+  required String repoPath,
   required String packName,
 }) => RustLib.instance.api.crateApiCommandsParamsGetLaunchParams(
-  repotPath: repotPath,
+  repoPath: repoPath,
   packName: packName,
 );
 
 Future<List<String>> getServerLaunchParams({
-  required String repotPath,
+  required String repoPath,
   required String packName,
 }) => RustLib.instance.api.crateApiCommandsParamsGetServerLaunchParams(
-  repotPath: repotPath,
+  repoPath: repoPath,
   packName: packName,
 );
 
 Future<void> setLaunchParams({
-  required String repotPath,
+  required String repoPath,
   required String packName,
   required List<String> launchParams,
 }) => RustLib.instance.api.crateApiCommandsParamsSetLaunchParams(
-  repotPath: repotPath,
+  repoPath: repoPath,
   packName: packName,
   launchParams: launchParams,
 );

@@ -4,9 +4,9 @@ pub use pamm_lib::domain::repo::repo_user_settings::RepoUserSettings;
 
 #[err_wrap]
 pub async fn load_settings(repo_path: String) -> anyhow::Result<FlutterRepoUserSettings> {
-    let repot_path = std::path::Path::new(&repo_path);
+    let repo_path = std::path::Path::new(&repo_path);
 
-    let handle = ClientRepoHandle::open(repot_path).await?;
+    let handle = ClientRepoHandle::open(repo_path).await?;
 
     Ok(handle.user_settings().clone().into())
 }

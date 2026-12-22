@@ -7,11 +7,11 @@ import '../../../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 Future<List<Addon>> loadAddonsWithDisabledStatus({
-  required String repotPath,
+  required String repoPath,
   required String packName,
 }) => RustLib.instance.api
     .crateApiCommandsDisabledAddonsLoadAddonsWithDisabledStatusLoadAddonsWithDisabledStatus(
-      repotPath: repotPath,
+      repoPath: repoPath,
       packName: packName,
     );
 

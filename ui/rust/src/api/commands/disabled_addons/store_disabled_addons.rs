@@ -5,13 +5,13 @@ use std::collections::HashSet;
 
 #[err_wrap]
 pub async fn store_disabled_addons(
-    repot_path: String,
+    repo_path: String,
     pack_name: String,
     disabled_addons: Vec<String>,
 ) -> anyhow::Result<()> {
-    let repot_path = std::path::Path::new(&repot_path);
+    let repo_path = std::path::Path::new(&repo_path);
 
-    let handle = ClientRepoHandle::open(repot_path).await?;
+    let handle = ClientRepoHandle::open(repo_path).await?;
 
     let (config, mut settings) = handle.get_pack_with_settings(&pack_name).await?;
 

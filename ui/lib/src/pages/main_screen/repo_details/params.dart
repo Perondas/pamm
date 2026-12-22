@@ -3,9 +3,9 @@ import 'package:pamm_ui/src/pages/main_screen/repo_details/cdlc_dialog.dart';
 import 'package:pamm_ui/src/rust/api/commands/params.dart';
 
 class ParamsForm extends StatefulWidget {
-  const ParamsForm(this.repotPath, this.packName, {super.key});
+  const ParamsForm(this.repoPath, this.packName, {super.key});
 
-  final String repotPath;
+  final String repoPath;
   final String packName;
 
   @override
@@ -34,10 +34,10 @@ class _ParamsFormState extends State<ParamsForm> {
     try {
       final results = await Future.wait([
         getServerLaunchParams(
-          repotPath: widget.repotPath,
+          repoPath: widget.repoPath,
           packName: widget.packName,
         ),
-        getLaunchParams(repotPath: widget.repotPath, packName: widget.packName),
+        getLaunchParams(repoPath: widget.repoPath, packName: widget.packName),
       ]);
       if (!mounted) return;
       setState(() {
@@ -63,7 +63,7 @@ class _ParamsFormState extends State<ParamsForm> {
           .toList();
 
       await setLaunchParams(
-        repotPath: widget.repotPath,
+        repoPath: widget.repoPath,
         packName: widget.packName,
         launchParams: params,
       );

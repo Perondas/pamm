@@ -3,12 +3,12 @@ use pamm_lib::application::repo::client::ClientRepoHandle;
 
 #[err_wrap]
 pub async fn load_externals(
-    repot_path: String,
+    repo_path: String,
     pack_name: String,
 ) -> anyhow::Result<Vec<FlutterExternalAddon>> {
-    let repot_path = std::path::Path::new(&repot_path);
+    let repo_path = std::path::Path::new(&repo_path);
 
-    let handle = ClientRepoHandle::open(repot_path).await?;
+    let handle = ClientRepoHandle::open(repo_path).await?;
 
     let externals = handle.get_all_stored_externals(&pack_name).await?;
 

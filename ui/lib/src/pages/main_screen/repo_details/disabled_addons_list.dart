@@ -3,9 +3,9 @@ import 'package:pamm_ui/src/rust/api/commands/disabled_addons/load_addons_with_d
 import 'package:pamm_ui/src/rust/api/commands/disabled_addons/store_disabled_addons.dart';
 
 class DisabledAddonsList extends StatefulWidget {
-  const DisabledAddonsList(this.repotPath, this.packName, {super.key});
+  const DisabledAddonsList(this.repoPath, this.packName, {super.key});
 
-  final String repotPath;
+  final String repoPath;
   final String packName;
 
   @override
@@ -26,7 +26,7 @@ class _DisabledAddonsListState extends State<DisabledAddonsList> {
     setState(() => loading = true);
     try {
       final addons = await loadAddonsWithDisabledStatus(
-        repotPath: widget.repotPath,
+        repoPath: widget.repoPath,
         packName: widget.packName,
       );
       addons.sort((a, b) => a.name.compareTo(b.name));
@@ -51,7 +51,7 @@ class _DisabledAddonsListState extends State<DisabledAddonsList> {
 
     try {
       await storeDisabledAddons(
-        repotPath: widget.repotPath,
+        repoPath: widget.repoPath,
         packName: widget.packName,
         disabledAddons: disabled,
       );

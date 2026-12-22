@@ -3,9 +3,9 @@ import 'package:pamm_ui/src/rust/api/commands/optionals/load_optionals.dart';
 import 'package:pamm_ui/src/rust/api/commands/optionals/save_optionals.dart';
 
 class OptionalsList extends StatefulWidget {
-  const OptionalsList(this.repotPath, this.packName, {super.key});
+  const OptionalsList(this.repoPath, this.packName, {super.key});
 
-  final String repotPath;
+  final String repoPath;
   final String packName;
 
   @override
@@ -26,7 +26,7 @@ class _OptionalsListState extends State<OptionalsList> {
     setState(() => loading = true);
     try {
       final optionals = await loadOptionals(
-        repotPath: widget.repotPath,
+        repoPath: widget.repoPath,
         packName: widget.packName,
       );
       optionals.sort((a, b) => a.name.compareTo(b.name));
@@ -46,7 +46,7 @@ class _OptionalsListState extends State<OptionalsList> {
   Future<void> _saveOptionals() async {
     try {
       await saveOptionals(
-        repoPath: widget.repotPath,
+        repoPath: widget.repoPath,
         packName: widget.packName,
         optionals: optionals,
       );

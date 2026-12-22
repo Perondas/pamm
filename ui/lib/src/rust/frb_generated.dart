@@ -147,7 +147,7 @@ abstract class RustLibApi extends BaseApi {
   });
 
   Future<List<String>> crateApiCommandsParamsGetLaunchParams({
-    required String repotPath,
+    required String repoPath,
     required String packName,
   });
 
@@ -156,7 +156,7 @@ abstract class RustLibApi extends BaseApi {
   });
 
   Future<List<String>> crateApiCommandsParamsGetServerLaunchParams({
-    required String repotPath,
+    required String repoPath,
     required String packName,
   });
 
@@ -182,19 +182,19 @@ abstract class RustLibApi extends BaseApi {
 
   Future<List<Addon>>
   crateApiCommandsDisabledAddonsLoadAddonsWithDisabledStatusLoadAddonsWithDisabledStatus({
-    required String repotPath,
+    required String repoPath,
     required String packName,
   });
 
   Future<List<FlutterExternalAddon>>
   crateApiCommandsExternalsLoadExternalsLoadExternals({
-    required String repotPath,
+    required String repoPath,
     required String packName,
   });
 
   Future<List<OptionalAddon>>
   crateApiCommandsOptionalsLoadOptionalsLoadOptionals({
-    required String repotPath,
+    required String repoPath,
     required String packName,
   });
 
@@ -258,7 +258,7 @@ abstract class RustLibApi extends BaseApi {
   });
 
   Future<void> crateApiCommandsParamsSetLaunchParams({
-    required String repotPath,
+    required String repoPath,
     required String packName,
     required List<String> launchParams,
   });
@@ -267,7 +267,7 @@ abstract class RustLibApi extends BaseApi {
 
   Future<void>
   crateApiCommandsDisabledAddonsStoreDisabledAddonsStoreDisabledAddons({
-    required String repotPath,
+    required String repoPath,
     required String packName,
     required List<String> disabledAddons,
   });
@@ -604,14 +604,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @override
   Future<List<String>> crateApiCommandsParamsGetLaunchParams({
-    required String repotPath,
+    required String repoPath,
     required String packName,
   }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_String(repotPath, serializer);
+          sse_encode_String(repoPath, serializer);
           sse_encode_String(packName, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
@@ -625,7 +625,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_AnyhowException,
         ),
         constMeta: kCrateApiCommandsParamsGetLaunchParamsConstMeta,
-        argValues: [repotPath, packName],
+        argValues: [repoPath, packName],
         apiImpl: this,
       ),
     );
@@ -634,7 +634,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   TaskConstMeta get kCrateApiCommandsParamsGetLaunchParamsConstMeta =>
       const TaskConstMeta(
         debugName: "get_launch_params",
-        argNames: ["repotPath", "packName"],
+        argNames: ["repoPath", "packName"],
       );
 
   @override
@@ -673,14 +673,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @override
   Future<List<String>> crateApiCommandsParamsGetServerLaunchParams({
-    required String repotPath,
+    required String repoPath,
     required String packName,
   }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_String(repotPath, serializer);
+          sse_encode_String(repoPath, serializer);
           sse_encode_String(packName, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
@@ -694,7 +694,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_AnyhowException,
         ),
         constMeta: kCrateApiCommandsParamsGetServerLaunchParamsConstMeta,
-        argValues: [repotPath, packName],
+        argValues: [repoPath, packName],
         apiImpl: this,
       ),
     );
@@ -703,7 +703,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   TaskConstMeta get kCrateApiCommandsParamsGetServerLaunchParamsConstMeta =>
       const TaskConstMeta(
         debugName: "get_server_launch_params",
-        argNames: ["repotPath", "packName"],
+        argNames: ["repoPath", "packName"],
       );
 
   @override
@@ -864,14 +864,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   @override
   Future<List<Addon>>
   crateApiCommandsDisabledAddonsLoadAddonsWithDisabledStatusLoadAddonsWithDisabledStatus({
-    required String repotPath,
+    required String repoPath,
     required String packName,
   }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_String(repotPath, serializer);
+          sse_encode_String(repoPath, serializer);
           sse_encode_String(packName, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
@@ -886,7 +886,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         ),
         constMeta:
             kCrateApiCommandsDisabledAddonsLoadAddonsWithDisabledStatusLoadAddonsWithDisabledStatusConstMeta,
-        argValues: [repotPath, packName],
+        argValues: [repoPath, packName],
         apiImpl: this,
       ),
     );
@@ -896,20 +896,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   get kCrateApiCommandsDisabledAddonsLoadAddonsWithDisabledStatusLoadAddonsWithDisabledStatusConstMeta =>
       const TaskConstMeta(
         debugName: "load_addons_with_disabled_status",
-        argNames: ["repotPath", "packName"],
+        argNames: ["repoPath", "packName"],
       );
 
   @override
   Future<List<FlutterExternalAddon>>
   crateApiCommandsExternalsLoadExternalsLoadExternals({
-    required String repotPath,
+    required String repoPath,
     required String packName,
   }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_String(repotPath, serializer);
+          sse_encode_String(repoPath, serializer);
           sse_encode_String(packName, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
@@ -924,7 +924,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         ),
         constMeta:
             kCrateApiCommandsExternalsLoadExternalsLoadExternalsConstMeta,
-        argValues: [repotPath, packName],
+        argValues: [repoPath, packName],
         apiImpl: this,
       ),
     );
@@ -934,20 +934,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   get kCrateApiCommandsExternalsLoadExternalsLoadExternalsConstMeta =>
       const TaskConstMeta(
         debugName: "load_externals",
-        argNames: ["repotPath", "packName"],
+        argNames: ["repoPath", "packName"],
       );
 
   @override
   Future<List<OptionalAddon>>
   crateApiCommandsOptionalsLoadOptionalsLoadOptionals({
-    required String repotPath,
+    required String repoPath,
     required String packName,
   }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_String(repotPath, serializer);
+          sse_encode_String(repoPath, serializer);
           sse_encode_String(packName, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
@@ -962,7 +962,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         ),
         constMeta:
             kCrateApiCommandsOptionalsLoadOptionalsLoadOptionalsConstMeta,
-        argValues: [repotPath, packName],
+        argValues: [repoPath, packName],
         apiImpl: this,
       ),
     );
@@ -972,7 +972,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   get kCrateApiCommandsOptionalsLoadOptionalsLoadOptionalsConstMeta =>
       const TaskConstMeta(
         debugName: "load_optionals",
-        argNames: ["repotPath", "packName"],
+        argNames: ["repoPath", "packName"],
       );
 
   @override
@@ -1447,7 +1447,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @override
   Future<void> crateApiCommandsParamsSetLaunchParams({
-    required String repotPath,
+    required String repoPath,
     required String packName,
     required List<String> launchParams,
   }) {
@@ -1455,7 +1455,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_String(repotPath, serializer);
+          sse_encode_String(repoPath, serializer);
           sse_encode_String(packName, serializer);
           sse_encode_list_String(launchParams, serializer);
           pdeCallFfi(
@@ -1470,7 +1470,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_AnyhowException,
         ),
         constMeta: kCrateApiCommandsParamsSetLaunchParamsConstMeta,
-        argValues: [repotPath, packName, launchParams],
+        argValues: [repoPath, packName, launchParams],
         apiImpl: this,
       ),
     );
@@ -1479,7 +1479,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   TaskConstMeta get kCrateApiCommandsParamsSetLaunchParamsConstMeta =>
       const TaskConstMeta(
         debugName: "set_launch_params",
-        argNames: ["repotPath", "packName", "launchParams"],
+        argNames: ["repoPath", "packName", "launchParams"],
       );
 
   @override
@@ -1508,7 +1508,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   @override
   Future<void>
   crateApiCommandsDisabledAddonsStoreDisabledAddonsStoreDisabledAddons({
-    required String repotPath,
+    required String repoPath,
     required String packName,
     required List<String> disabledAddons,
   }) {
@@ -1516,7 +1516,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_String(repotPath, serializer);
+          sse_encode_String(repoPath, serializer);
           sse_encode_String(packName, serializer);
           sse_encode_list_String(disabledAddons, serializer);
           pdeCallFfi(
@@ -1532,7 +1532,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         ),
         constMeta:
             kCrateApiCommandsDisabledAddonsStoreDisabledAddonsStoreDisabledAddonsConstMeta,
-        argValues: [repotPath, packName, disabledAddons],
+        argValues: [repoPath, packName, disabledAddons],
         apiImpl: this,
       ),
     );
@@ -1542,7 +1542,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   get kCrateApiCommandsDisabledAddonsStoreDisabledAddonsStoreDisabledAddonsConstMeta =>
       const TaskConstMeta(
         debugName: "store_disabled_addons",
-        argNames: ["repotPath", "packName", "disabledAddons"],
+        argNames: ["repoPath", "packName", "disabledAddons"],
       );
 
   @override

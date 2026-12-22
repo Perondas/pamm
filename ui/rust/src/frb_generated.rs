@@ -349,14 +349,14 @@ fn wire__crate__api__commands__params__get_launch_params_impl(
             };
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_repot_path = <String>::sse_decode(&mut deserializer);
+            let api_repo_path = <String>::sse_decode(&mut deserializer);
             let api_pack_name = <String>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| async move {
                 transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
                     (move || async move {
                         let output_ok = crate::api::commands::params::get_launch_params(
-                            api_repot_path,
+                            api_repo_path,
                             api_pack_name,
                         )
                         .await?;
@@ -430,14 +430,14 @@ fn wire__crate__api__commands__params__get_server_launch_params_impl(
             };
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_repot_path = <String>::sse_decode(&mut deserializer);
+            let api_repo_path = <String>::sse_decode(&mut deserializer);
             let api_pack_name = <String>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| async move {
                 transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
                     (move || async move {
                         let output_ok = crate::api::commands::params::get_server_launch_params(
-                            api_repot_path,
+                            api_repo_path,
                             api_pack_name,
                         )
                         .await?;
@@ -650,10 +650,10 @@ fn wire__crate__api__commands__disabled_addons__load_addons_with_disabled_status
     FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec,_,_,_>(flutter_rust_bridge::for_generated::TaskInfo{ debug_name: "load_addons_with_disabled_status", port: Some(port_), mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal }, move || {
             let message = unsafe { flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(ptr_, rust_vec_len_, data_len_) };
             let mut deserializer = flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_repot_path = <String>::sse_decode(&mut deserializer);
+            let api_repo_path = <String>::sse_decode(&mut deserializer);
 let api_pack_name = <String>::sse_decode(&mut deserializer);deserializer.end(); move |context| async move {
                     transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>((move || async move {
-                         let output_ok = crate::api::commands::disabled_addons::load_addons_with_disabled_status::load_addons_with_disabled_status(api_repot_path, api_pack_name).await?;   std::result::Result::Ok(output_ok)
+                         let output_ok = crate::api::commands::disabled_addons::load_addons_with_disabled_status::load_addons_with_disabled_status(api_repo_path, api_pack_name).await?;   std::result::Result::Ok(output_ok)
                     })().await)
                 } })
 }
@@ -679,7 +679,7 @@ fn wire__crate__api__commands__externals__load_externals__load_externals_impl(
             };
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_repot_path = <String>::sse_decode(&mut deserializer);
+            let api_repo_path = <String>::sse_decode(&mut deserializer);
             let api_pack_name = <String>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| async move {
@@ -687,7 +687,7 @@ fn wire__crate__api__commands__externals__load_externals__load_externals_impl(
                     (move || async move {
                         let output_ok =
                             crate::api::commands::externals::load_externals::load_externals(
-                                api_repot_path,
+                                api_repo_path,
                                 api_pack_name,
                             )
                             .await?;
@@ -721,7 +721,7 @@ fn wire__crate__api__commands__optionals__load_optionals__load_optionals_impl(
             };
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_repot_path = <String>::sse_decode(&mut deserializer);
+            let api_repo_path = <String>::sse_decode(&mut deserializer);
             let api_pack_name = <String>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| async move {
@@ -729,7 +729,7 @@ fn wire__crate__api__commands__optionals__load_optionals__load_optionals_impl(
                     (move || async move {
                         let output_ok =
                             crate::api::commands::optionals::load_optionals::load_optionals(
-                                api_repot_path,
+                                api_repo_path,
                                 api_pack_name,
                             )
                             .await?;
@@ -1320,7 +1320,7 @@ fn wire__crate__api__commands__params__set_launch_params_impl(
             };
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_repot_path = <String>::sse_decode(&mut deserializer);
+            let api_repo_path = <String>::sse_decode(&mut deserializer);
             let api_pack_name = <String>::sse_decode(&mut deserializer);
             let api_launch_params = <Vec<String>>::sse_decode(&mut deserializer);
             deserializer.end();
@@ -1328,7 +1328,7 @@ fn wire__crate__api__commands__params__set_launch_params_impl(
                 transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
                     (move || async move {
                         let output_ok = crate::api::commands::params::set_launch_params(
-                            api_repot_path,
+                            api_repo_path,
                             api_pack_name,
                             api_launch_params,
                         )
@@ -1382,11 +1382,11 @@ fn wire__crate__api__commands__disabled_addons__store_disabled_addons__store_dis
     FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec,_,_,_>(flutter_rust_bridge::for_generated::TaskInfo{ debug_name: "store_disabled_addons", port: Some(port_), mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal }, move || {
             let message = unsafe { flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(ptr_, rust_vec_len_, data_len_) };
             let mut deserializer = flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_repot_path = <String>::sse_decode(&mut deserializer);
+            let api_repo_path = <String>::sse_decode(&mut deserializer);
 let api_pack_name = <String>::sse_decode(&mut deserializer);
 let api_disabled_addons = <Vec<String>>::sse_decode(&mut deserializer);deserializer.end(); move |context| async move {
                     transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>((move || async move {
-                         let output_ok = crate::api::commands::disabled_addons::store_disabled_addons::store_disabled_addons(api_repot_path, api_pack_name, api_disabled_addons).await?;   std::result::Result::Ok(output_ok)
+                         let output_ok = crate::api::commands::disabled_addons::store_disabled_addons::store_disabled_addons(api_repo_path, api_pack_name, api_disabled_addons).await?;   std::result::Result::Ok(output_ok)
                     })().await)
                 } })
 }
