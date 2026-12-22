@@ -24,9 +24,9 @@ Future<void> launchPack(BuildContext context, PackStateManager pack) async {
       repoDir: pack.repoPath,
       packName: pack.packName,
       launchType: settingsService.settings.armaSettings.launchType,
-      disableOptionals:
-          settingsService.settings.mmSettings.mmModeEnabled &&
-          settingsService.settings.mmSettings.launchWithoutOptionals,
+      honorUserSettings:
+          !settingsService.settings.mmSettings.mmModeEnabled ||
+          settingsService.settings.mmSettings.honorUserSettings,
     );
   } catch (e) {
     if (!context.mounted) return;

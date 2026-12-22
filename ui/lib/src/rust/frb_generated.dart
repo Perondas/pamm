@@ -173,7 +173,7 @@ abstract class RustLibApi extends BaseApi {
     required String repoDir,
     required String packName,
     required LaunchType launchType,
-    required bool disableOptionals,
+    required bool honorUserSettings,
   });
 
   Future<LinuxSetupInfo?> crateApiCommandsLinuxSetupLinuxSetupInfo({
@@ -797,7 +797,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     required String repoDir,
     required String packName,
     required LaunchType launchType,
-    required bool disableOptionals,
+    required bool honorUserSettings,
   }) {
     return handler.executeNormal(
       NormalTask(
@@ -806,7 +806,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           sse_encode_String(repoDir, serializer);
           sse_encode_String(packName, serializer);
           sse_encode_launch_type(launchType, serializer);
-          sse_encode_bool(disableOptionals, serializer);
+          sse_encode_bool(honorUserSettings, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
@@ -819,7 +819,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_AnyhowException,
         ),
         constMeta: kCrateApiCommandsLaunchLaunchConstMeta,
-        argValues: [repoDir, packName, launchType, disableOptionals],
+        argValues: [repoDir, packName, launchType, honorUserSettings],
         apiImpl: this,
       ),
     );
@@ -828,7 +828,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   TaskConstMeta get kCrateApiCommandsLaunchLaunchConstMeta =>
       const TaskConstMeta(
         debugName: "launch",
-        argNames: ["repoDir", "packName", "launchType", "disableOptionals"],
+        argNames: ["repoDir", "packName", "launchType", "honorUserSettings"],
       );
 
   @override
