@@ -8,8 +8,11 @@ use std::collections::HashMap;
 
 keyed!(PackConfig);
 #[derive(Debug, Serialize, Deserialize, Clone)]
-#[cfg_attr(test, derive(Default, derive_builder::Builder))]
-#[cfg_attr(test, builder(setter(into), default))]
+#[cfg_attr(
+    test,
+    derive(Default, derive_builder::Builder),
+    builder(setter(into), default)
+)]
 pub struct PackConfig {
     pub name: String,
     pub description: String,
