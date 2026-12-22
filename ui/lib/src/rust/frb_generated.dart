@@ -2266,12 +2266,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   PackInfo dco_decode_pack_info(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 3)
-      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
     return PackInfo(
       description: dco_decode_String(arr[0]),
       parents: dco_decode_list_String(arr[1]),
       enabledCdlc: dco_decode_opt_box_autoadd_cdlc(arr[2]),
+      hidden: dco_decode_bool(arr[3]),
     );
   }
 
@@ -2997,10 +2998,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_description = sse_decode_String(deserializer);
     var var_parents = sse_decode_list_String(deserializer);
     var var_enabledCdlc = sse_decode_opt_box_autoadd_cdlc(deserializer);
+    var var_hidden = sse_decode_bool(deserializer);
     return PackInfo(
       description: var_description,
       parents: var_parents,
       enabledCdlc: var_enabledCdlc,
+      hidden: var_hidden,
     );
   }
 
@@ -3708,6 +3711,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_String(self.description, serializer);
     sse_encode_list_String(self.parents, serializer);
     sse_encode_opt_box_autoadd_cdlc(self.enabledCdlc, serializer);
+    sse_encode_bool(self.hidden, serializer);
   }
 
   @protected

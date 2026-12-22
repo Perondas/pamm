@@ -12,9 +12,9 @@ class PackStateManager with ChangeNotifier {
     required this.isLocal,
     required this.onError,
   }) {
-    checkStatus();
-    _loadDisplay();
     _loadConfig();
+    _loadDisplay();
+    checkStatus();
   }
 
   final String packName;

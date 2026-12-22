@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:pamm_ui/src/pages/main_screen/repo_details/pack_state.dart';
+import 'package:pamm_ui/src/services/settings_service.dart';
 import 'package:pamm_ui/src/util/media.dart';
 import 'package:pamm_ui/src/widgets/media_icon.dart';
 import 'package:pamm_ui/src/widgets/update_badge.dart';
@@ -46,7 +47,7 @@ class PackSidebar extends StatelessWidget {
                 for (var i = 0; i < packs.length; i++)
                   _PackRow(
                     pack: packs[i],
-                    striped: i.isOdd,
+                    striped: false,
                     selected: identical(packs[i], selected),
                     repoIconName: repoIconName,
                     onTap: () => onSelect(packs[i]),
@@ -149,6 +150,15 @@ class _PackRow extends StatelessWidget {
       builder: (context, _) {
         final info = pack.info;
 
+        if (info == null) {
+          return Container();
+        }
+
+        if (info.hidden == true &&
+            !SettingsService().settings.mmSettings.mmModeEnabled) {
+          return Container();
+        }
+
         final background = selected
             ? colors.secondaryContainer
             : striped
@@ -192,12 +202,19 @@ class _PackRow extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (info?.enabledCdlc != null) ...[
+                  if (info.enabledCdlc != null) ...[
                     const SizedBox(width: 8),
                     Tooltip(
                       message:
                           'CDLC: ${info!.enabledCdlc!.toString().split('.').last}',
                       child: const Icon(Icons.warning_amber, size: 16),
+                    ),
+                  ],
+                  if (info.hidden) ...[
+                    const SizedBox(width: 8),
+                    Tooltip(
+                      message: 'Hidden',
+                      child: const Icon(Icons.hide_source, size: 16),
                     ),
                   ],
                 ],

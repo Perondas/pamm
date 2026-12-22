@@ -39,7 +39,6 @@ impl FromCliInputWithContext for PackConfig {
         let mut parents = Vec::new();
 
         if !existing_packs.is_empty() {
-            // We don't check for loops because we assume that users will never edit the pack config manually
             parents = dialoguer::MultiSelect::new()
                 .with_prompt("Select Parent Pack (if any) ESC to skip")
                 .items(existing_packs)
@@ -58,12 +57,18 @@ impl FromCliInputWithContext for PackConfig {
             .interact_opt()?
             .map(|i| cdlcs[i]);
 
+        let visible = dialoguer::Confirm::new()
+            .with_prompt("Should this pack be visible to regular users?")
+            .default(true)
+            .interact()?;
+
         Ok(PackConfig::new(
             name,
             description,
             client_params,
             parents,
             cdlc,
+            visible,
         ))
     }
 }

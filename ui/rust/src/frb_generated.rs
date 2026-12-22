@@ -2218,10 +2218,12 @@ impl SseDecode for crate::api::commands::load_pack_info::PackInfo {
             <Option<crate::api::commands::local_pack::add_local_pack::Cdlc>>::sse_decode(
                 deserializer,
             );
+        let mut var_hidden = <bool>::sse_decode(deserializer);
         return crate::api::commands::load_pack_info::PackInfo {
             description: var_description,
             parents: var_parents,
             enabled_cdlc: var_enabledCdlc,
+            hidden: var_hidden,
         };
     }
 }
@@ -2879,6 +2881,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::commands::load_pack_info::Pac
             self.description.into_into_dart().into_dart(),
             self.parents.into_into_dart().into_dart(),
             self.enabled_cdlc.into_into_dart().into_dart(),
+            self.hidden.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -3529,6 +3532,7 @@ impl SseEncode for crate::api::commands::load_pack_info::PackInfo {
             self.enabled_cdlc,
             serializer,
         );
+        <bool>::sse_encode(self.hidden, serializer);
     }
 }
 
