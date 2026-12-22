@@ -71,7 +71,7 @@ class PackSidebar extends StatelessWidget {
                   for (var i = 0; i < localPacks.length; i++)
                     _PackRow(
                       pack: localPacks[i],
-                      striped: i.isOdd,
+                      striped: false,
                       selected: identical(localPacks[i], selected),
                       repoIconName: repoIconName,
                       onTap: () => onSelect(localPacks[i]),
