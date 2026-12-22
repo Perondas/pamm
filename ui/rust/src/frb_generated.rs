@@ -1899,9 +1899,11 @@ impl SseDecode for crate::api::commands::user_repo_settings::FlutterRepoUserSett
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_remote = <String>::sse_decode(deserializer);
         let mut var_localPacks = <Vec<String>>::sse_decode(deserializer);
+        let mut var_launchParams = <Vec<String>>::sse_decode(deserializer);
         return crate::api::commands::user_repo_settings::FlutterRepoUserSettings {
             remote: var_remote,
             local_packs: var_localPacks,
+            launch_params: var_launchParams,
         };
     }
 }
@@ -2728,6 +2730,7 @@ impl flutter_rust_bridge::IntoDart
         [
             self.remote.into_into_dart().into_dart(),
             self.local_packs.into_into_dart().into_dart(),
+            self.launch_params.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -3270,6 +3273,7 @@ impl SseEncode for crate::api::commands::user_repo_settings::FlutterRepoUserSett
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.remote, serializer);
         <Vec<String>>::sse_encode(self.local_packs, serializer);
+        <Vec<String>>::sse_encode(self.launch_params, serializer);
     }
 }
 

@@ -11,14 +11,17 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 class FlutterRepoUserSettings {
   final String remote;
   final List<String> localPacks;
+  final List<String> launchParams;
 
   const FlutterRepoUserSettings({
     required this.remote,
     required this.localPacks,
+    required this.launchParams,
   });
 
   @override
-  int get hashCode => remote.hashCode ^ localPacks.hashCode;
+  int get hashCode =>
+      remote.hashCode ^ localPacks.hashCode ^ launchParams.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -26,5 +29,6 @@ class FlutterRepoUserSettings {
       other is FlutterRepoUserSettings &&
           runtimeType == other.runtimeType &&
           remote == other.remote &&
-          localPacks == other.localPacks;
+          localPacks == other.localPacks &&
+          launchParams == other.launchParams;
 }

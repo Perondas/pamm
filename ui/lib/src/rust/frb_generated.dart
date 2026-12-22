@@ -2059,11 +2059,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   FlutterRepoUserSettings dco_decode_flutter_repo_user_settings(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 2)
-      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
     return FlutterRepoUserSettings(
       remote: dco_decode_String(arr[0]),
       localPacks: dco_decode_list_String(arr[1]),
+      launchParams: dco_decode_list_String(arr[2]),
     );
   }
 
@@ -2706,9 +2707,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_remote = sse_decode_String(deserializer);
     var var_localPacks = sse_decode_list_String(deserializer);
+    var var_launchParams = sse_decode_list_String(deserializer);
     return FlutterRepoUserSettings(
       remote: var_remote,
       localPacks: var_localPacks,
+      launchParams: var_launchParams,
     );
   }
 
@@ -3447,6 +3450,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.remote, serializer);
     sse_encode_list_String(self.localPacks, serializer);
+    sse_encode_list_String(self.launchParams, serializer);
   }
 
   @protected
