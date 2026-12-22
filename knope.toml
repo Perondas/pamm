@@ -57,7 +57,7 @@ command = "git add ."
 
 [[workflows.steps]]
 type = "Command"
-command = "git commit -S"
+command = "git commit -S -m\"Prepare Release\""
 
 # Run by .github/workflows/release.yml once the artifacts are built.
 [[workflows]]
