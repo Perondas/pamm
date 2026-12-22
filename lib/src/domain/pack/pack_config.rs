@@ -21,7 +21,7 @@ pub struct PackConfig {
     pub addons: HashMap<String, AddonSettings>,
     pub customization: Option<PackCustomization>,
     #[serde(default)]
-    pub enabled_cdlc: Option<Cdlc>,
+    pub enabled_cdlc: Vec<Cdlc>,
     #[serde(default)]
     pub hidden: bool,
 }
@@ -32,7 +32,7 @@ impl PackConfig {
         description: String,
         client_params: Vec<String>,
         parents: Vec<String>,
-        enabled_cdlc: Option<Cdlc>,
+        enabled_cdlc: Vec<Cdlc>,
         hidden: bool,
     ) -> Self {
         Self {
@@ -88,15 +88,15 @@ impl PackConfig {
 
     /// The compat addon for the pack's CDLC, which stands in for the CDLC on
     /// machines that do not have it installed.
-    pub fn cdlc_compat_addon(&self) -> Option<PackAddon> {
-        self.enabled_cdlc.map(|cdlc| PackAddon {
+    pub fn cdlc_compat_addons(&self, cdlc: &Cdlc) -> PackAddon {
+        PackAddon {
             pack_name: self.name.clone(),
             name: format!("{} compat", cdlc.name()),
             settings: AddonSettings {
                 workshop_id: Some(cdlc.compat_mod_id().to_string()),
                 ..Default::default()
             },
-        })
+        }
     }
 
     pub fn remove_disabled_optionals(&mut self, user_settings: &PackUserSettings) {
@@ -222,14 +222,12 @@ mod tests {
 
     #[test]
     fn test_cdlc_compat_addon() {
-        let mut config = PackConfigBuilder::default()
+        let config = PackConfigBuilder::default()
             .name("test_pack")
             .build()
             .unwrap();
-        assert_eq!(config.cdlc_compat_addon(), None);
 
-        config.enabled_cdlc = Some(Cdlc::GlobalMobilization);
-        let compat = config.cdlc_compat_addon().unwrap();
+        let compat = config.cdlc_compat_addons(&Cdlc::GlobalMobilization);
 
         assert_eq!(compat.pack_name, "test_pack");
         assert_eq!(

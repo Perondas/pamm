@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:pamm_ui/src/pages/main_screen/repo_details/cdlc_dialog.dart';
 import 'package:pamm_ui/src/rust/api/commands/params.dart';
 
 class ParamsForm extends StatefulWidget {
@@ -128,24 +127,6 @@ class _ParamsFormState extends State<ParamsForm> {
                     style: theme.textTheme.bodySmall,
                   ),
                 ],
-              ),
-              Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: ElevatedButton.icon(
-                  onPressed: () async {
-                    var selected = await showDialog<String?>(
-                      context: context,
-                      builder: (_) => CdlcDialog(),
-                    );
-
-                    if (selected != null) {
-                      _controller.text += "\n-mod=$selected";
-                      await _saveParams();
-                    }
-                  },
-                  label: Text('Add CDLC'),
-                  icon: Icon(Icons.add),
-                ),
               ),
             ],
           ),

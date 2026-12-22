@@ -17,7 +17,7 @@ impl ClientRepoHandle {
         &self,
         pack_name: &str,
         addon_paths: impl Iterator<Item = String>,
-        cdlc: Option<Cdlc>,
+        cdlc: Vec<Cdlc>,
     ) -> anyhow::Result<LaunchOutcome> {
         info!("Launching pack '{}' via Steam", pack_name);
 
@@ -32,9 +32,7 @@ impl ClientRepoHandle {
 
         // CDLCs are addressed by their short form, which is not a path and
         // must not be translated
-        if let Some(cdlc) = cdlc {
-            arma_mod_paths.push(cdlc.short_form().to_string());
-        }
+        arma_mod_paths.extend(cdlc.iter().map(|cdlc| cdlc.short_form().to_string()));
 
         // Earlier versions symlinked mods into <arma>/pamm/. Warn the user
         let legacy_dir = arma.install_dir.join("pamm");

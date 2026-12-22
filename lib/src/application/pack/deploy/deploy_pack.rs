@@ -82,7 +82,7 @@ impl ServerRepoHandle {
             })
             .collect::<anyhow::Result<Vec<_>>>()?;
 
-        if let Some(cdlc) = self.get_pack(pack_name).await?.enabled_cdlc {
+        for cdlc in self.get_pack(pack_name).await?.enabled_cdlc {
             addon_paths.push(cdlc.short_form().to_string());
         }
 

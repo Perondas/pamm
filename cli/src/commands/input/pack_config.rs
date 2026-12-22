@@ -51,11 +51,12 @@ impl FromCliInputWithContext for PackConfig {
 
         let cdlcs = Cdlc::iter().collect::<Vec<_>>();
 
-        let cdlc = dialoguer::Select::new()
+        let cdlc = dialoguer::MultiSelect::new()
             .with_prompt("Select enabled CDLC (if any) ESC to skip")
             .items(cdlcs.iter().map(Cdlc::name))
             .interact_opt()?
-            .map(|i| cdlcs[i]);
+            .map(|i| i.iter().map(|&index| cdlcs[index]).collect())
+            .unwrap_or_default();
 
         let visible = dialoguer::Confirm::new()
             .with_prompt("Should this pack be visible to regular users?")

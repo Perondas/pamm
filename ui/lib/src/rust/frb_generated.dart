@@ -1931,12 +1931,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  Cdlc dco_decode_box_autoadd_cdlc(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_cdlc(raw);
-  }
-
-  @protected
   FlutterLocalPackConfig dco_decode_box_autoadd_flutter_local_pack_config(
     dynamic raw,
   ) {
@@ -2057,7 +2051,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     return FlutterLocalPackConfig(
       name: dco_decode_String(arr[0]),
       parents: dco_decode_list_String(arr[1]),
-      enabledCdlc: dco_decode_opt_box_autoadd_cdlc(arr[2]),
+      enabledCdlc: dco_decode_list_cdlc(arr[2]),
     );
   }
 
@@ -2130,6 +2124,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   List<Addon> dco_decode_list_addon(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_addon).toList();
+  }
+
+  @protected
+  List<Cdlc> dco_decode_list_cdlc(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_cdlc).toList();
   }
 
   @protected
@@ -2208,12 +2208,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  Cdlc? dco_decode_opt_box_autoadd_cdlc(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_cdlc(raw);
-  }
-
-  @protected
   LinuxSetupInfo? dco_decode_opt_box_autoadd_linux_setup_info(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_linux_setup_info(raw);
@@ -2271,7 +2265,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     return PackInfo(
       description: dco_decode_String(arr[0]),
       parents: dco_decode_list_String(arr[1]),
-      enabledCdlc: dco_decode_opt_box_autoadd_cdlc(arr[2]),
+      enabledCdlc: dco_decode_list_cdlc(arr[2]),
       hidden: dco_decode_bool(arr[3]),
     );
   }
@@ -2563,12 +2557,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  Cdlc sse_decode_box_autoadd_cdlc(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_cdlc(deserializer));
-  }
-
-  @protected
   FlutterLocalPackConfig sse_decode_box_autoadd_flutter_local_pack_config(
     SseDeserializer deserializer,
   ) {
@@ -2703,7 +2691,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_name = sse_decode_String(deserializer);
     var var_parents = sse_decode_list_String(deserializer);
-    var var_enabledCdlc = sse_decode_opt_box_autoadd_cdlc(deserializer);
+    var var_enabledCdlc = sse_decode_list_cdlc(deserializer);
     return FlutterLocalPackConfig(
       name: var_name,
       parents: var_parents,
@@ -2801,6 +2789,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var ans_ = <Addon>[];
     for (var idx_ = 0; idx_ < len_; ++idx_) {
       ans_.add(sse_decode_addon(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<Cdlc> sse_decode_list_cdlc(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <Cdlc>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_cdlc(deserializer));
     }
     return ans_;
   }
@@ -2922,17 +2922,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  Cdlc? sse_decode_opt_box_autoadd_cdlc(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_cdlc(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
   LinuxSetupInfo? sse_decode_opt_box_autoadd_linux_setup_info(
     SseDeserializer deserializer,
   ) {
@@ -2997,7 +2986,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_description = sse_decode_String(deserializer);
     var var_parents = sse_decode_list_String(deserializer);
-    var var_enabledCdlc = sse_decode_opt_box_autoadd_cdlc(deserializer);
+    var var_enabledCdlc = sse_decode_list_cdlc(deserializer);
     var var_hidden = sse_decode_bool(deserializer);
     return PackInfo(
       description: var_description,
@@ -3327,12 +3316,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_box_autoadd_cdlc(Cdlc self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_cdlc(self, serializer);
-  }
-
-  @protected
   void sse_encode_box_autoadd_flutter_local_pack_config(
     FlutterLocalPackConfig self,
     SseSerializer serializer,
@@ -3453,7 +3436,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.name, serializer);
     sse_encode_list_String(self.parents, serializer);
-    sse_encode_opt_box_autoadd_cdlc(self.enabledCdlc, serializer);
+    sse_encode_list_cdlc(self.enabledCdlc, serializer);
   }
 
   @protected
@@ -3529,6 +3512,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
       sse_encode_addon(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_cdlc(List<Cdlc> self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_cdlc(item, serializer);
     }
   }
 
@@ -3639,16 +3631,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_opt_box_autoadd_cdlc(Cdlc? self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_cdlc(self, serializer);
-    }
-  }
-
-  @protected
   void sse_encode_opt_box_autoadd_linux_setup_info(
     LinuxSetupInfo? self,
     SseSerializer serializer,
@@ -3710,7 +3692,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.description, serializer);
     sse_encode_list_String(self.parents, serializer);
-    sse_encode_opt_box_autoadd_cdlc(self.enabledCdlc, serializer);
+    sse_encode_list_cdlc(self.enabledCdlc, serializer);
     sse_encode_bool(self.hidden, serializer);
   }
 

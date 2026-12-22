@@ -1,7 +1,7 @@
 use crate::domain::repo::repo_config::RepoConfig;
 use crate::domain::repo::repo_version::{CURRENT_REPO_VERSION, RepoVersion};
 use crate::infrastructure::fs::files::fs_writable::FixedFsWritable;
-use crate::infrastructure::fs::repo::migration::migrations::v3_to_v4;
+use crate::infrastructure::fs::repo::migration::migrations::{v3_to_v4, v4_to_v5};
 use anyhow::{Context, bail};
 use log::info;
 use std::path::Path;
@@ -51,6 +51,15 @@ pub(crate) async fn run_migrations(
                 })
                 .await?
                 .context("migrating repo layout from v3 to v4")?
+            }
+            4 => {
+                // Pack configs: single enabled CDLC -> list of enabled CDLCs
+                let (repo_path, repo_config) = (repo_path.to_path_buf(), repo_config.clone());
+                tokio::task::spawn_blocking(move || {
+                    v4_to_v5::migrate_v4_to_v5(&repo_path, &repo_config)
+                })
+                .await?
+                .context("migrating repo layout from v4 to v5")?
             }
             v => unreachable!("no migration registered for version {}", v),
         }
@@ -119,12 +128,35 @@ mod tests {
     async fn migrates_v3_to_current() {
         let tmp = TestTempDir::new("pamm_migrate_v3_to_current");
         let repo_path = repo_at_version(&tmp, 3).await;
+        fs::create_dir_all(repo_path.join("core")).unwrap();
+        fs::write(
+            repo_path.join("core/pack.config.json"),
+            r#"{
+  "name": "core",
+  "description": "desc",
+  "client_params": [],
+  "parent": null,
+  "addons": {},
+  "customization": null,
+  "enabled_cdlc": "GlobalMobilization"
+}"#,
+        )
+        .unwrap();
 
-        run_migrations(&repo_path, &repo_config(&[])).await.unwrap();
+        run_migrations(&repo_path, &repo_config(&["core"]))
+            .await
+            .unwrap();
 
         assert_eq!(
             RepoVersion::read_or_v1(&repo_path).await.unwrap(),
             RepoVersion::current()
+        );
+        let content = fs::read_to_string(repo_path.join("core/pack.config.json")).unwrap();
+        let config: crate::domain::pack::pack_config::PackConfig =
+            serde_json::from_str(&content).unwrap();
+        assert_eq!(
+            config.enabled_cdlc,
+            vec![crate::domain::cdlc::Cdlc::GlobalMobilization]
         );
     }
 

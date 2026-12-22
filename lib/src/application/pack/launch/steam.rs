@@ -10,7 +10,7 @@ impl ClientRepoHandle {
         &self,
         pack_name: &str,
         addon_paths: impl Iterator<Item = String>,
-        cdlc: Option<Cdlc>,
+        cdlc: Vec<Cdlc>,
     ) -> anyhow::Result<LaunchOutcome> {
         info!("Launching pack '{}' via Steam", pack_name);
 
@@ -30,7 +30,7 @@ impl ClientRepoHandle {
 
         // CDLCs are addressed by their short form, not by a path
         let mods = addon_paths
-            .chain(cdlc.map(|c| c.short_form().to_string()))
+            .chain(cdlc.iter().map(|c| c.short_form().to_string()))
             .collect::<Vec<_>>();
 
         let addons_combined = format!("\"-mod={}\"", mods.join(";"));

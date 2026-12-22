@@ -6,7 +6,7 @@ use pamm_lib::domain::pack::pack_config::PackConfig;
 pub struct PackInfo {
     pub description: String,
     pub parents: Vec<String>,
-    pub enabled_cdlc: Option<Cdlc>,
+    pub enabled_cdlc: Vec<Cdlc>,
     pub hidden: bool,
 }
 

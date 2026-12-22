@@ -14,7 +14,7 @@ class _AddLocalPackDialogState extends State<AddLocalPackDialog> {
   late final List<String> sortedParents = widget.possibleParents.toList()
     ..sort();
   final Set<String> selectedParents = {};
-  Cdlc? selectedCdlc;
+  List<Cdlc> selectedCdlc = [];
   String? selectedName;
 
   @override
@@ -69,24 +69,33 @@ class _AddLocalPackDialogState extends State<AddLocalPackDialog> {
                 ),
               ),
             const SizedBox(height: 16),
-            DropdownButtonFormField<Cdlc?>(
-              decoration: InputDecoration(
-                hintText: "Select a CDLC",
-                label: Text("CDLC"),
-              ),
-              items:
-                  Cdlc.values
+            Text("Enabled CDLC", style: Theme.of(context).textTheme.labelLarge),
+            const SizedBox(height: 8),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 200),
+              child: SingleChildScrollView(
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: Cdlc.values
                       .map(
-                        (value) => DropdownMenuItem(
-                          value: value,
-                          child: Text(value.toString().split('.').last),
+                        (cdlc) => FilterChip(
+                          label: Text(cdlc.name),
+                          selected: selectedCdlc.contains(cdlc),
+                          onSelected: (selected) {
+                            setState(() {
+                              if (selected) {
+                                selectedCdlc.add(cdlc);
+                              } else {
+                                selectedCdlc.remove(cdlc);
+                              }
+                            });
+                          },
                         ),
                       )
-                      .toList() +
-                  [DropdownMenuItem(value: null, child: Text('None'))],
-              onChanged: (value) {
-                selectedCdlc = value;
-              },
+                      .toList(),
+                ),
+              ),
             ),
           ],
         ),

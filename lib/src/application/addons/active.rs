@@ -75,21 +75,23 @@ where
 
 /// The compat addon this machine needs for the pack's CDLC: only when the pack
 /// enables a CDLC that is not installed here.
-pub(crate) fn needed_cdlc_compat(config: &PackConfig) -> anyhow::Result<Option<PackAddon>> {
-    let Some(cdlc) = config.enabled_cdlc else {
-        return Ok(None);
-    };
+pub(crate) fn needed_cdlc_compat(config: &PackConfig) -> anyhow::Result<Vec<PackAddon>> {
+    let mut addons = Vec::new();
 
-    if has_cdlc_installed(&cdlc).context("Failed to check if CDLC is installed")? {
-        return Ok(None);
+    for cdlc in &config.enabled_cdlc {
+        if has_cdlc_installed(cdlc).context("Failed to check if CDLC is installed")? {
+            continue;
+        }
+
+        log::info!(
+            "CDLC '{:?}' is not installed, its compat is needed instead",
+            cdlc
+        );
+
+        addons.push(config.cdlc_compat_addons(cdlc))
     }
 
-    log::info!(
-        "CDLC '{:?}' is not installed, its compat is needed instead",
-        cdlc
-    );
-
-    Ok(config.cdlc_compat_addon())
+    Ok(addons)
 }
 
 #[cfg(test)]
