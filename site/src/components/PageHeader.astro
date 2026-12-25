@@ -1,6 +1,6 @@
 ---
 import { siteConfig } from "~/settings";
-import { Image } from 'astro:assets';
+import { Image } from "astro:assets";
 ---
 
 <header>
@@ -8,7 +8,13 @@ import { Image } from 'astro:assets';
     <ul>
       <li>
         <a href="/" class="brand">
-          <Image src="/logo.png" alt="" width="32" height="32" loading="eager" />
+          <Image
+            src="/logo.png"
+            alt=""
+            width="32"
+            height="32"
+            loading="eager"
+          />
           <strong>{siteConfig.title}</strong>
         </a>
       </li>
@@ -18,6 +24,7 @@ import { Image } from 'astro:assets';
       <li class="section-link"><a href="/#packs">Packs</a></li>
       <li class="section-link"><a href="/#get-started">Get started</a></li>
       <li class="section-link"><a href="/#linux">Linux Support</a></li>
+      <li class="section-link"><a href="/#whats-new">What's new</a></li>
       <li>
         <a href={siteConfig.repoUrl} target="_blank" rel="noopener noreferrer"
           >GitHub</a
