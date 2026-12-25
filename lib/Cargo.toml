@@ -1,6 +1,6 @@
 [package]
 name = "pamm_lib"
-version = "2.0.0"
+version = "2.0.1"
 edition = "2024"
 authors = ["Perondas <thomas@perondas.dev>"]
 description = "The core library of pamm, an Arma 3 mod manager."

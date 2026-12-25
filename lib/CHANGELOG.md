@@ -1,3 +1,11 @@
+## 2.0.1 (2026-12-25)
+
+### Fixes
+
+#### Bumped bi_fs_rs dependency
+
+Now using a version with features that no longer pulls in dependencies needed for signing PBOs
+
 ## 2.0.0 (2026-12-22)
 
 ### Breaking Changes
