@@ -1,0 +1,54 @@
+---
+import Base from "@layouts/Base.astro";
+import { features } from "~/data/features";
+---
+
+<Base
+  title="Features"
+  description="Explore pamm's repository, pack, addon, GUI and Linux features."
+>
+  <section class="features-page">
+    <h1>Features</h1>
+    <p>
+      Everything pamm provides for players, mission makers and server admins.
+    </p>
+    <div class="features">
+      {
+        features.map((feature) => (
+          <article>
+            <h2>{feature.title}</h2>
+            <p>{feature.body}</p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+</Base>
+
+<style>
+  .features-page {
+    padding-block: var(--pico-block-spacing-vertical);
+  }
+
+  .features-page > p {
+    max-width: 42rem;
+  }
+
+  .features {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    gap: var(--pico-grid-column-gap);
+  }
+
+  .features article {
+    margin: 0;
+  }
+
+  .features h2 {
+    font-size: 1.1rem;
+  }
+
+  .features p {
+    margin: 0;
+  }
+</style>
