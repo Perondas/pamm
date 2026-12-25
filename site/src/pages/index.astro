@@ -132,16 +132,12 @@ const features = [
       the addons from every parent, and those parents inherit from their own
       parents, so you can build a dependency graph that fits your needs:
     </p>
-    <pre><code>My Community                      repository
-├── core                          CBA, ACE, TFAR, ...
-│   ├── campaign                  core + campaign terrains and assets
-│   │   └── campaign-ww2          core + campaign + WW2 mods
-│   └── training                  core + training maps
-├── modern-event                  standalone modern equipment pack
-└── combined-event
-    ├── parent: campaign          core + campaign terrains and assets
-    └── parent: modern-event      modern equipment
-                                  total: core + campaign + modern</code></pre>
+    <div
+      class="pack-graph"
+      aria-label="Example repository pack dependency graph"
+    >
+      <div class="mermaid" id="pack-dependency-graph"></div>
+    </div>
     <ul>
       <li>
         <strong>Sync</strong> downloads the whole chain. Addons are not replicated,
@@ -244,6 +240,47 @@ pamm_cli build      # populate www/</code></pre>
   </section>
 </Base>
 
+<script>
+  import mermaid from "mermaid";
+
+  mermaid.initialize({
+    securityLevel: "strict",
+    theme: "neutral",
+  });
+
+  const graph = document.querySelector<HTMLElement>(
+    "#pack-dependency-graph",
+  );
+  if (graph) {
+    graph.textContent = `flowchart TD
+repo[My Community]
+core[core]
+campaign[campaign]
+ww2[campaign-ww2]
+training[training]
+modern[modern-event]
+combined[combined-event]
+
+repo --> core
+repo --> modern
+core --> campaign
+campaign --> ww2
+core --> training
+campaign --> combined
+modern --> combined
+
+style repo fill:#e6f4ef,stroke:#2d7d69,stroke-width:2px
+style core fill:#dff1ea,stroke:#2d7d69
+style campaign fill:#dff1ea,stroke:#2d7d69
+style ww2 fill:#dff1ea,stroke:#2d7d69
+style training fill:#dff1ea,stroke:#2d7d69
+style modern fill:#dff1ea,stroke:#2d7d69
+style combined fill:#b9dfd1,stroke:#2d7d69,stroke-width:2px`;
+
+    await mermaid.run({ nodes: [graph] });
+  }
+</script>
+
 <style>
   .hero {
     text-align: center;
@@ -285,5 +322,24 @@ pamm_cli build      # populate www/</code></pre>
 
   #features > p {
     margin-top: var(--pico-spacing);
+  }
+
+  .pack-graph {
+    overflow-x: auto;
+    margin-block: var(--pico-block-spacing-vertical);
+    padding: var(--pico-spacing);
+    border: 1px solid var(--pico-muted-border-color);
+    border-radius: var(--pico-border-radius);
+    background: var(--pico-card-background-color);
+  }
+
+  .pack-graph .mermaid {
+    display: flex;
+    justify-content: center;
+    min-width: 36rem;
+  }
+
+  .pack-graph .mermaid code {
+    display: none;
   }
 </style>

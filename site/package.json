@@ -15,6 +15,7 @@
     "@astrojs/check": "^0.9.10",
     "@picocss/pico": "^2.1.1",
     "astro": "^7.5.3",
+    "mermaid": "^13.0.0",
     "typescript": "^6.0.3"
   },
   "devDependencies": {
