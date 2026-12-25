@@ -11,11 +11,11 @@ flutter_rust_bridge = "=2.13.0"
 pamm_lib = { path = "../../lib", features = ["client"] }
 url = "2.5.9"
 anyhow = "1.0.105"
-log = { version = "0.4.35" , features = ["std"]}
+log = { version = "0.4.35", features = ["std"] }
 serde_json = "1.0.157"
 tokio-util = "0.7.20"
 tokio = { version = "1.54.2", features = ["fs"] }
-rust_ui_err_macro = {path = "err_macro" }
+rust_ui_err_macro = { path = "err_macro" }
 
 
 [lints.rust]

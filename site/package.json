@@ -13,9 +13,8 @@
   },
   "dependencies": {
     "@astrojs/check": "^0.9.10",
-    "@astrojs/rss": "^4.0.19",
     "@picocss/pico": "^2.1.1",
-    "astro": "^7.4.7",
+    "astro": "^7.5.3",
     "typescript": "^6.0.3"
   },
   "devDependencies": {
