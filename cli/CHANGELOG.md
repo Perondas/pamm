@@ -3,6 +3,39 @@
 Up to 6.1.3 the cli and ui were released together under a single `v<version>` tag. Versions that changed nothing for the
 cli are left out.
 
+## 6.3.0 (2026-12-28)
+
+### Features
+
+#### Replace files on symlink
+
+When pamm tries to create a symlink, it will now replace any existing file at the link path if the file has the same
+content as the target. This is useful for cases where a file was previously created at the link path, but now we want to
+replace it with a symlink to the target.
+
+#### User settings can be ignored selectively
+
+Launching can now ignore only the enabled optionals, the externals or the disabled addons, instead of always all of
+them. In the cli use the `--ignore-optionals`, `--ignore-externals` and `--ignore-disabled-addons` flags.
+In the UI there is a checkbox for each when the mission maker mode is enabled. Ignoring everything at once still works as
+before.
+
+### Fixes
+
+#### Disabled addons no longer break quick check
+
+Fixed a bug where having any addon disabled would cause the quick check to fail, even if all enabled addons were up to
+date.
+
+#### Failed syncs are reported as out of date
+
+The expected checksums are now stored after a sync has been applied instead of before, so a pack whose download failed is
+no longer reported as up to date.
+
+#### Index packs after syncing
+
+After a sync has been applied, the changed packs are now indexed again, so the local index matches the files on disk.
+
 ## 6.2.0 (2026-12-22)
 
 ### Features

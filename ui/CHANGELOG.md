@@ -3,6 +3,37 @@
 Up to 6.1.3 the cli and ui were released together under a single `v<version>` tag. The ui was added in 3.1.9. Versions
 that changed nothing for the ui are left out.
 
+## 6.3.0 (2026-12-28)
+
+### Features
+
+#### User settings can be ignored selectively
+
+Launching can now ignore only the enabled optionals, the externals or the disabled addons, instead of always all of
+them. In the cli use the `--ignore-optionals`, `--ignore-externals` and `--ignore-disabled-addons` flags.
+In the UI there is a checkbox for each when the mission maker mode is enabled. Ignoring everything at once still works as
+before.
+
+### Fixes
+
+#### Disabled addons no longer break quick check
+
+Fixed a bug where having any addon disabled would cause the quick check to fail, even if all enabled addons were up to
+date.
+
+#### Failed syncs are reported as out of date
+
+The expected checksums are now stored after a sync has been applied instead of before, so a pack whose download failed is
+no longer reported as up to date.
+
+#### Index packs after syncing
+
+After a sync has been applied, the changed packs are now indexed again, so the local index matches the files on disk.
+
+#### Quick check after downloading
+
+The status of a pack is now checked again when the download screen is closed, instead of when the download starts.
+
 ## 6.2.0 (2026-12-22)
 
 ### Features

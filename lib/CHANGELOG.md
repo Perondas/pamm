@@ -1,3 +1,38 @@
+## 3.0.0 (2026-12-28)
+
+### Breaking Changes
+
+#### Removed `PackDiff::write_checksum_index_to_fs`
+
+Applying a diff already stores the checksums. Use `PackIndex::write_checksum_index_to_fs` to write them yourself.
+
+#### User settings can be ignored selectively
+
+Launching can now ignore only the enabled optionals, the externals or the disabled addons, instead of always all of
+them. In the cli use the `--ignore-optionals`, `--ignore-externals` and `--ignore-disabled-addons` flags.
+In the UI there is a checkbox for each when the mission maker mode is enabled. Ignoring everything at once still works as
+before.
+
+### Features
+
+#### Replace files on symlink
+
+When pamm tries to create a symlink, it will now replace any existing file at the link path if the file has the same
+content as the target. This is useful for cases where a file was previously created at the link path, but now we want to
+replace it with a symlink to the target.
+
+### Fixes
+
+#### Disabled addons no longer break quick check
+
+Fixed a bug where having any addon disabled would cause the quick check to fail, even if all enabled addons were up to
+date.
+
+#### Failed syncs are reported as out of date
+
+The expected checksums are now stored after a sync has been applied instead of before, so a pack whose download failed is
+no longer reported as up to date.
+
 ## 2.0.1 (2026-12-25)
 
 ### Fixes
