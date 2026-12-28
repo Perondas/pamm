@@ -2,6 +2,7 @@ use crate::commands::sync_pack::DialogerInteractor;
 use crate::log_wrapper::LogWrapper;
 use crate::progress_reporting::IndicatifProgressReporter;
 use crate::utils::diff_to_string::ToPrettyString;
+use crate::utils::index_pack::index_pack;
 use crate::utils::workshop::report_workshop_addons_not_found;
 use dialoguer::theme::ColorfulTheme;
 use pamm_cli_args::commands::sync_this_only_pack::SyncThisOnlyPackArgs;
@@ -45,8 +46,10 @@ pub async fn sync_this_pack_only_command(
     }
 
     repo_handle
-        .apply_pack_diff(&args.name, progress_reporter, diff)
+        .apply_pack_diff(&args.name, progress_reporter.clone(), diff)
         .await?;
+
+    index_pack(&repo_handle, &args.name, progress_reporter).await?;
 
     println!("Pack synchronized successfully.");
 

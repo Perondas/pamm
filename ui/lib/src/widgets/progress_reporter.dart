@@ -47,6 +47,12 @@ class _ProgressReporterState extends State<ProgressReporter> {
         if (!mounted) return;
         setState(() {
           isFinished = value;
+          if (!value) {
+            // A new phase started, so count from zero again.
+            progress = BigInt.zero;
+            _samples.clear();
+            _bytesPerSecond = null;
+          }
         });
       },
     );
@@ -62,12 +68,6 @@ class _ProgressReporterState extends State<ProgressReporter> {
     // below is what actually repaints, at most once per second.
     widget.service.progressStream.listen((progressValue) {
       if (!mounted) return;
-      if (isFinished) {
-        isFinished = false;
-        progress = BigInt.zero;
-        _samples.clear();
-        _bytesPerSecond = null;
-      }
       progress = progress + progressValue;
     });
 

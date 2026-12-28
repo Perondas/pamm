@@ -2263,7 +2263,6 @@ dependencies = [
  "pamm_lib",
  "rust_ui_err_macro",
  "serde_json",
- "tokio",
  "tokio-util",
  "url",
 ]

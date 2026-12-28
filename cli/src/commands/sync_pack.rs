@@ -1,6 +1,7 @@
 use crate::log_wrapper::LogWrapper;
 use crate::progress_reporting::IndicatifProgressReporter;
 use crate::utils::diff_to_string::{ToPrettyString, multi_pack_details_string};
+use crate::utils::index_pack::index_pack;
 use crate::utils::workshop::report_workshop_addons_not_found;
 use dialoguer::theme::ColorfulTheme;
 use pamm_cli_args::commands::sync_pack::SyncPackArgs;
@@ -63,9 +64,19 @@ pub async fn sync_pack_command(args: SyncPackArgs, log_wrapper: LogWrapper) -> a
         return Ok(());
     }
 
+    let changed_packs: Vec<String> = diffs
+        .iter()
+        .filter(|d| d.has_changes())
+        .map(|d| d.get_pack_name().to_string())
+        .collect();
+
     repo_handle
-        .apply_pack_and_parents_diffs(progress_reporter, diffs)
+        .apply_pack_and_parents_diffs(progress_reporter.clone(), diffs)
         .await?;
+
+    for pack_name in &changed_packs {
+        index_pack(&repo_handle, pack_name, progress_reporter.clone()).await?;
+    }
 
     println!("Pack synchronized successfully.");
 

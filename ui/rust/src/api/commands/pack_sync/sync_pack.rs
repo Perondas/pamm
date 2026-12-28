@@ -1,7 +1,6 @@
-use crate::api::commands::pack_sync::cancellation::{
-    forget_checksum_index, DownloadCancelToken, DownloadOutcome,
-};
+use crate::api::commands::pack_sync::cancellation::{DownloadCancelToken, DownloadOutcome};
 use crate::api::commands::pack_sync::get_diff::OpaqueDiff;
+use crate::api::commands::pack_sync::index_pack::index_pack;
 use crate::api::progress_reporting::DartProgressReporter;
 use pamm_lib::application::repo::client::ClientRepoHandle;
 use pamm_lib::infrastructure::progress::progress_reporter::ProgressReporter;
@@ -39,10 +38,10 @@ pub async fn sync_pack(
     let outcome = match applied {
         Some(result) => {
             result?;
+            index_pack(&handle, &pack_name, dart_progress_reporter.clone()).await?;
             DownloadOutcome::Completed
         }
         None => {
-            forget_checksum_index(repo_dir, &pack_name).await;
             dart_progress_reporter.report_message("Download cancelled");
             DownloadOutcome::Cancelled
         }

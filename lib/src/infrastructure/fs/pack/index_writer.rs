@@ -1,17 +1,8 @@
 use crate::domain::index::checksum_index::ChecksumIndex;
-use crate::domain::pack::pack_diff::PackDiff;
 use crate::domain::pack::pack_index::PackIndex;
 use crate::infrastructure::fs::files::fs_writable::{FixedFsWritable, SelfKeyedFSWritable};
 use crate::infrastructure::fs::files::name_consts::INDEX_DIR_NAME;
 use std::path::Path;
-
-impl PackDiff {
-    pub async fn write_checksum_index_to_fs(&self, base_path: &Path) -> anyhow::Result<()> {
-        self.target_index
-            .write_checksum_index_to_fs(base_path)
-            .await
-    }
-}
 
 impl PackIndex {
     pub async fn write_checksum_index_to_fs(&self, base_path: &Path) -> anyhow::Result<()> {

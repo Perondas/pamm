@@ -43,9 +43,13 @@ class ProgressReporterService {
         .map((e) => (e as pr.MessageEvent).message)
         .asBroadcastStream();
 
+    // One operation can have several phases (download, then indexing). A total
+    // starts a new phase, so it clears the finished state of the previous one.
     _finished = Observable<bool>.fromStream(
       initial: false,
-      stream: parsed.where((e) => e is pr.FinishEvent).map((_) => true),
+      stream: parsed
+          .where((e) => e is pr.FinishEvent || e is pr.TotalEvent)
+          .map((e) => e is pr.FinishEvent),
     );
   }
 
