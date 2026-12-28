@@ -156,6 +156,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  IgnoredSettings dco_decode_box_autoadd_ignored_settings(dynamic raw);
+
+  @protected
   LinuxSetupInfo dco_decode_box_autoadd_linux_setup_info(dynamic raw);
 
   @protected
@@ -195,6 +198,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PlatformInt64 dco_decode_i_64(dynamic raw);
+
+  @protected
+  IgnoredSettings dco_decode_ignored_settings(dynamic raw);
 
   @protected
   LaunchType dco_decode_launch_type(dynamic raw);
@@ -402,6 +408,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  IgnoredSettings sse_decode_box_autoadd_ignored_settings(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   LinuxSetupInfo sse_decode_box_autoadd_linux_setup_info(
     SseDeserializer deserializer,
   );
@@ -451,6 +462,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PlatformInt64 sse_decode_i_64(SseDeserializer deserializer);
+
+  @protected
+  IgnoredSettings sse_decode_ignored_settings(SseDeserializer deserializer);
 
   @protected
   LaunchType sse_decode_launch_type(SseDeserializer deserializer);
@@ -685,6 +699,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_ignored_settings(
+    IgnoredSettings self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_linux_setup_info(
     LinuxSetupInfo self,
     SseSerializer serializer,
@@ -743,6 +763,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_i_64(PlatformInt64 self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ignored_settings(
+    IgnoredSettings self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_launch_type(LaunchType self, SseSerializer serializer);

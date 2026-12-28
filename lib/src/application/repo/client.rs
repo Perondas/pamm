@@ -139,9 +139,11 @@ impl SavePackSettings for ClientRepoHandle {
 #[cfg(test)]
 mod local_pack_tests {
     use super::*;
+    use crate::application::addons::externals::ExternalAddon;
     use crate::application::pack::read::get_combined_canonical_addon_paths::GetAddonPaths;
     use crate::domain::addon::AddonSettings;
     use crate::domain::pack::pack_config::PackConfigBuilder;
+    use crate::domain::pack::pack_user_settings::IgnoredUserSettings;
     use crate::infrastructure::progress::progress_reporter::ProgressReporter;
     use crate::support::test::repo_builder::TestClientRepoBuilder;
     use crate::support::test::test_utils::TestTempDir;
@@ -210,7 +212,7 @@ mod local_pack_tests {
             repo_with_local_pack("pamm_local_pack_canonical_addon_paths").await;
 
         let paths = handle
-            .get_all_canonical_addon_paths("my_mission", false)
+            .get_all_canonical_addon_paths("my_mission", IgnoredUserSettings::ALL)
             .await
             .unwrap();
 
@@ -230,6 +232,44 @@ mod local_pack_tests {
         assert_eq!(paths, want);
     }
 
+    #[tokio::test]
+    async fn externals_are_left_out_only_when_externals_are_ignored() {
+        let (tmp, _repo_path, handle) = repo_with_local_pack("pamm_ignore_externals").await;
+
+        let external = tmp.path().join("@external");
+        fs::create_dir_all(&external).unwrap();
+        let mut settings = PackUserSettings::default();
+        settings.external_addons.insert(ExternalAddon {
+            path: external,
+            name: None,
+            enabled: true,
+            found_in_workshop: false,
+        });
+        handle
+            .save_pack_settings("my_mission", &settings)
+            .await
+            .unwrap();
+
+        for (externals, expected) in [(false, true), (true, false)] {
+            // The other settings are the opposite, so only `externals` can
+            // be what decides.
+            let ignored = IgnoredUserSettings {
+                optionals: !externals,
+                externals,
+                disabled_addons: !externals,
+            };
+            let paths = handle
+                .get_all_canonical_addon_paths("my_mission", ignored)
+                .await
+                .unwrap();
+            assert_eq!(
+                paths.iter().any(|p| p.ends_with("@external")),
+                expected,
+                "{ignored:?}: {paths:?}"
+            );
+        }
+    }
+
     // An addon the pack expects but that is not on disk means the pack is out
     // of sync, which launching must not silently paper over.
     #[tokio::test]
@@ -239,7 +279,7 @@ mod local_pack_tests {
         fs::remove_dir_all(repo_path.join("core/addons/@core_addon")).unwrap();
 
         let err = handle
-            .get_all_canonical_addon_paths("my_mission", false)
+            .get_all_canonical_addon_paths("my_mission", IgnoredUserSettings::ALL)
             .await
             .unwrap_err();
 

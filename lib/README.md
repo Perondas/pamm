@@ -36,6 +36,7 @@ Requires the `client` feature.
 use pamm_lib::application::pack::launch::launch_pack::{LaunchMode, LaunchParams};
 use pamm_lib::application::pack::sync::config_sync_interactor::DummyConfigSyncInteractor;
 use pamm_lib::application::repo::client::ClientRepoHandle;
+use pamm_lib::domain::pack::pack_user_settings::IgnoredUserSettings;
 use pamm_lib::infrastructure::progress::progress_reporter::NoopProgressReporter;
 use std::path::Path;
 use url::Url;
@@ -58,7 +59,7 @@ async fn sync_and_launch() -> anyhow::Result<()> {
             .await?;
     }
 
-    repo.launch_pack("main", &LaunchParams::new(LaunchMode::Steam, false))
+    repo.launch_pack("main", &LaunchParams::new(LaunchMode::Steam, IgnoredUserSettings::NONE))
         .await?;
     Ok(())
 }

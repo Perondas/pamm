@@ -19,14 +19,19 @@ void _showError(BuildContext context, String message) {
 }
 
 Future<void> launchPack(BuildContext context, PackStateManager pack) async {
+  final mmSettings = settingsService.settings.mmSettings;
+  final mmMode = mmSettings.mmModeEnabled;
+
   try {
     await launch(
       repoDir: pack.repoPath,
       packName: pack.packName,
       launchType: settingsService.settings.armaSettings.launchType,
-      honorUserSettings:
-          !settingsService.settings.mmSettings.mmModeEnabled ||
-          settingsService.settings.mmSettings.honorUserSettings,
+      ignoredUserSettings: IgnoredSettings(
+        optionals: mmMode && mmSettings.ignoreOptionals,
+        externals: mmMode && mmSettings.ignoreExternals,
+        disabledAddons: mmMode && mmSettings.ignoreDisabledAddons,
+      ),
     );
   } catch (e) {
     if (!context.mounted) return;

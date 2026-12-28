@@ -2,6 +2,7 @@ use crate::application::addons::active::GetActiveAddons;
 use crate::application::pack::read::get_pack::GetPack;
 use crate::application::pack::read::get_repo_info::GetRepoInfo;
 use crate::domain::addon::{AddonSource, PackAddon};
+use crate::domain::pack::pack_user_settings::IgnoredUserSettings;
 
 pub trait LocateWorkshopAddons {
     /// Gets the workshop addons launching the pack needs (including inherited
@@ -21,7 +22,10 @@ where
         let repo_path = self.get_repo_path();
 
         let mut not_found = Vec::new();
-        for addon in self.get_launch_addons(pack_name, true).await? {
+        for addon in self
+            .get_launch_addons(pack_name, IgnoredUserSettings::NONE)
+            .await?
+        {
             if matches!(addon.source(), AddonSource::Workshop { .. })
                 && addon.locate(repo_path)?.is_none()
             {

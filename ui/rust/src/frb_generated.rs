@@ -583,7 +583,8 @@ fn wire__crate__api__commands__launch__launch_impl(
             let api_pack_name = <String>::sse_decode(&mut deserializer);
             let api_launch_type =
                 <crate::api::commands::launch::LaunchType>::sse_decode(&mut deserializer);
-            let api_honor_user_settings = <bool>::sse_decode(&mut deserializer);
+            let api_ignored_user_settings =
+                <crate::api::commands::launch::IgnoredSettings>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| async move {
                 transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
@@ -592,7 +593,7 @@ fn wire__crate__api__commands__launch__launch_impl(
                             api_repo_dir,
                             api_pack_name,
                             api_launch_type,
-                            api_honor_user_settings,
+                            api_ignored_user_settings,
                         )
                         .await?;
                         std::result::Result::Ok(output_ok)
@@ -625,13 +626,13 @@ fn wire__crate__api__commands__linux_setup__linux_setup_info_impl(
             };
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api__repo_dir = <String>::sse_decode(&mut deserializer);
+            let api_repo_dir = <String>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| async move {
                 transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
                     (move || async move {
                         let output_ok =
-                            crate::api::commands::linux_setup::linux_setup_info(api__repo_dir)
+                            crate::api::commands::linux_setup::linux_setup_info(api_repo_dir)
                                 .await?;
                         std::result::Result::Ok(output_ok)
                     })()
@@ -956,15 +957,15 @@ fn wire__crate__api__commands__proton__proton_install_teamspeak_impl(
             };
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api__installer = <String>::sse_decode(&mut deserializer);
-            let api__silent = <bool>::sse_decode(&mut deserializer);
+            let api_installer = <String>::sse_decode(&mut deserializer);
+            let api_silent = <bool>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
                     (move || {
                         let output_ok = crate::api::commands::proton::proton_install_teamspeak(
-                            api__installer,
-                            api__silent,
+                            api_installer,
+                            api_silent,
                         )?;
                         std::result::Result::Ok(output_ok)
                     })(),
@@ -1063,13 +1064,13 @@ fn wire__crate__api__commands__proton__proton_open_explorer_impl(
             };
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api__path = <Option<String>>::sse_decode(&mut deserializer);
+            let api_path = <Option<String>>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
                     (move || {
                         let output_ok =
-                            crate::api::commands::proton::proton_open_explorer(api__path)?;
+                            crate::api::commands::proton::proton_open_explorer(api_path)?;
                         std::result::Result::Ok(output_ok)
                     })(),
                 )
@@ -1922,6 +1923,20 @@ impl SseDecode for i64 {
     }
 }
 
+impl SseDecode for crate::api::commands::launch::IgnoredSettings {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_optionals = <bool>::sse_decode(deserializer);
+        let mut var_externals = <bool>::sse_decode(deserializer);
+        let mut var_disabledAddons = <bool>::sse_decode(deserializer);
+        return crate::api::commands::launch::IgnoredSettings {
+            optionals: var_optionals,
+            externals: var_externals,
+            disabled_addons: var_disabledAddons,
+        };
+    }
+}
+
 impl SseDecode for crate::api::commands::launch::LaunchType {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -2749,6 +2764,28 @@ impl
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::commands::launch::IgnoredSettings {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.optionals.into_into_dart().into_dart(),
+            self.externals.into_into_dart().into_dart(),
+            self.disabled_addons.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::commands::launch::IgnoredSettings
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::commands::launch::IgnoredSettings>
+    for crate::api::commands::launch::IgnoredSettings
+{
+    fn into_into_dart(self) -> crate::api::commands::launch::IgnoredSettings {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::commands::launch::LaunchType {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         match self {
@@ -3288,6 +3325,15 @@ impl SseEncode for i64 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         serializer.cursor.write_i64::<NativeEndian>(self).unwrap();
+    }
+}
+
+impl SseEncode for crate::api::commands::launch::IgnoredSettings {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.optionals, serializer);
+        <bool>::sse_encode(self.externals, serializer);
+        <bool>::sse_encode(self.disabled_addons, serializer);
     }
 }
 

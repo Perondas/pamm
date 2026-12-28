@@ -6,18 +6,44 @@
 import '../../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `from`, `from`
 
 Future<void> launch({
   required String repoDir,
   required String packName,
   required LaunchType launchType,
-  required bool honorUserSettings,
+  required IgnoredSettings ignoredUserSettings,
 }) => RustLib.instance.api.crateApiCommandsLaunchLaunch(
   repoDir: repoDir,
   packName: packName,
   launchType: launchType,
-  honorUserSettings: honorUserSettings,
+  ignoredUserSettings: ignoredUserSettings,
 );
+
+/// The user settings to leave out of a launch.
+class IgnoredSettings {
+  final bool optionals;
+  final bool externals;
+  final bool disabledAddons;
+
+  const IgnoredSettings({
+    required this.optionals,
+    required this.externals,
+    required this.disabledAddons,
+  });
+
+  @override
+  int get hashCode =>
+      optionals.hashCode ^ externals.hashCode ^ disabledAddons.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is IgnoredSettings &&
+          runtimeType == other.runtimeType &&
+          optionals == other.optionals &&
+          externals == other.externals &&
+          disabledAddons == other.disabledAddons;
+}
 
 enum LaunchType { steam, file }

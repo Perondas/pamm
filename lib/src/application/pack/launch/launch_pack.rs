@@ -1,6 +1,7 @@
 use crate::application::pack::read::get_combined_canonical_addon_paths::GetAddonPaths;
 use crate::application::pack::read::get_pack::GetPack;
 use crate::application::repo::client::ClientRepoHandle;
+use crate::domain::pack::pack_user_settings::IgnoredUserSettings;
 use log::{debug, info};
 
 /// What a launch left behind, for callers that want to tell the user about it.
@@ -19,14 +20,14 @@ pub enum LaunchMode {
 #[derive(Debug)]
 pub struct LaunchParams {
     mode: LaunchMode,
-    honor_user_settings: bool,
+    ignored_user_settings: IgnoredUserSettings,
 }
 
 impl LaunchParams {
-    pub fn new(mode: LaunchMode, disable_optionals: bool) -> Self {
+    pub fn new(mode: LaunchMode, ignored_user_settings: IgnoredUserSettings) -> Self {
         Self {
             mode,
-            honor_user_settings: disable_optionals,
+            ignored_user_settings,
         }
     }
 }
@@ -42,7 +43,7 @@ impl ClientRepoHandle {
         let cdlc = self.get_pack(pack_name).await?.enabled_cdlc;
 
         let addon_paths = self
-            .get_all_canonical_addon_paths(pack_name, params.honor_user_settings)
+            .get_all_canonical_addon_paths(pack_name, params.ignored_user_settings)
             .await?;
 
         debug!(

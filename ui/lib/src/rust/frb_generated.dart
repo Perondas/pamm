@@ -173,7 +173,7 @@ abstract class RustLibApi extends BaseApi {
     required String repoDir,
     required String packName,
     required LaunchType launchType,
-    required bool honorUserSettings,
+    required IgnoredSettings ignoredUserSettings,
   });
 
   Future<LinuxSetupInfo?> crateApiCommandsLinuxSetupLinuxSetupInfo({
@@ -797,7 +797,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     required String repoDir,
     required String packName,
     required LaunchType launchType,
-    required bool honorUserSettings,
+    required IgnoredSettings ignoredUserSettings,
   }) {
     return handler.executeNormal(
       NormalTask(
@@ -806,7 +806,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           sse_encode_String(repoDir, serializer);
           sse_encode_String(packName, serializer);
           sse_encode_launch_type(launchType, serializer);
-          sse_encode_bool(honorUserSettings, serializer);
+          sse_encode_box_autoadd_ignored_settings(
+            ignoredUserSettings,
+            serializer,
+          );
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
@@ -819,7 +822,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_AnyhowException,
         ),
         constMeta: kCrateApiCommandsLaunchLaunchConstMeta,
-        argValues: [repoDir, packName, launchType, honorUserSettings],
+        argValues: [repoDir, packName, launchType, ignoredUserSettings],
         apiImpl: this,
       ),
     );
@@ -828,7 +831,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   TaskConstMeta get kCrateApiCommandsLaunchLaunchConstMeta =>
       const TaskConstMeta(
         debugName: "launch",
-        argNames: ["repoDir", "packName", "launchType", "honorUserSettings"],
+        argNames: ["repoDir", "packName", "launchType", "ignoredUserSettings"],
       );
 
   @override
@@ -1947,6 +1950,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  IgnoredSettings dco_decode_box_autoadd_ignored_settings(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_ignored_settings(raw);
+  }
+
+  @protected
   LinuxSetupInfo dco_decode_box_autoadd_linux_setup_info(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_linux_setup_info(raw);
@@ -2078,6 +2087,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   PlatformInt64 dco_decode_i_64(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dcoDecodeI64(raw);
+  }
+
+  @protected
+  IgnoredSettings dco_decode_ignored_settings(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return IgnoredSettings(
+      optionals: dco_decode_bool(arr[0]),
+      externals: dco_decode_bool(arr[1]),
+      disabledAddons: dco_decode_bool(arr[2]),
+    );
   }
 
   @protected
@@ -2574,6 +2596,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  IgnoredSettings sse_decode_box_autoadd_ignored_settings(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_ignored_settings(deserializer));
+  }
+
+  @protected
   LinuxSetupInfo sse_decode_box_autoadd_linux_setup_info(
     SseDeserializer deserializer,
   ) {
@@ -2725,6 +2755,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   PlatformInt64 sse_decode_i_64(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getPlatformInt64();
+  }
+
+  @protected
+  IgnoredSettings sse_decode_ignored_settings(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_optionals = sse_decode_bool(deserializer);
+    var var_externals = sse_decode_bool(deserializer);
+    var var_disabledAddons = sse_decode_bool(deserializer);
+    return IgnoredSettings(
+      optionals: var_optionals,
+      externals: var_externals,
+      disabledAddons: var_disabledAddons,
+    );
   }
 
   @protected
@@ -3337,6 +3380,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_box_autoadd_ignored_settings(
+    IgnoredSettings self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_ignored_settings(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_linux_setup_info(
     LinuxSetupInfo self,
     SseSerializer serializer,
@@ -3463,6 +3515,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   void sse_encode_i_64(PlatformInt64 self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     serializer.buffer.putPlatformInt64(self);
+  }
+
+  @protected
+  void sse_encode_ignored_settings(
+    IgnoredSettings self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_bool(self.optionals, serializer);
+    sse_encode_bool(self.externals, serializer);
+    sse_encode_bool(self.disabledAddons, serializer);
   }
 
   @protected

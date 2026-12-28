@@ -3,6 +3,7 @@ use crate::application::pack::read::get_pack::GetPack;
 use crate::application::pack::read::get_repo_info::GetRepoInfo;
 use crate::application::repo::server::ServerRepoHandle;
 use crate::application::repo::server::missions::ResolveMissions;
+use crate::domain::pack::pack_user_settings::IgnoredUserSettings;
 use crate::infrastructure::fs::files::util::path_checks::is_file;
 use crate::infrastructure::fs::files::util::symlink::create_or_recreate_symlink;
 use crate::support::collect_packs::collect_all_addons;
@@ -61,7 +62,7 @@ impl ServerRepoHandle {
 
         // The server has every addon in the repo, workshop addons included.
         let resolved_addons = self
-            .get_active_addons(pack_name, false)
+            .get_active_addons(pack_name, IgnoredUserSettings::ALL)
             .await?
             .iter()
             .map(|addon| addon.repo_rel_path())

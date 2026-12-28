@@ -1,20 +1,20 @@
 use crate::application::pack::read::get_pack::GetPack;
 use crate::domain::addon::PackAddon;
 use crate::domain::pack::pack_config::PackConfig;
-use crate::domain::pack::pack_user_settings::PackUserSettings;
+use crate::domain::pack::pack_user_settings::{IgnoredUserSettings, PackUserSettings};
 use crate::platform::steam::has_cdlc_installed::has_cdlc_installed;
 use crate::support::collect_packs::walk_packs;
 use anyhow::Context;
 
 pub trait GetActiveAddons {
     /// Gets the addons that take part in launching the pack: the required
-    /// addons of the pack and all of its ancestors, plus their enabled optionals minus disabled addons
-    /// when `honor_user_settings` is set. Own addons first, then each ancestor's
-    /// in turn.
+    /// addons of the pack and all of its ancestors, plus their enabled optionals
+    /// minus disabled addons, except for the user settings in `ignored`. Own
+    /// addons first, then each ancestor's in turn.
     fn get_active_addons(
         &self,
         pack_name: &str,
-        honor_user_settings: bool,
+        ignored: IgnoredUserSettings,
     ) -> impl Future<Output = anyhow::Result<Vec<PackAddon>>> + Send;
 
     /// Like [`GetActiveAddons::get_active_addons`], plus the compat for the
@@ -23,7 +23,7 @@ pub trait GetActiveAddons {
     fn get_launch_addons(
         &self,
         pack_name: &str,
-        honor_user_settings: bool,
+        ignored: IgnoredUserSettings,
     ) -> impl Future<Output = anyhow::Result<Vec<PackAddon>>> + Send;
 }
 
@@ -34,16 +34,23 @@ where
     async fn get_active_addons(
         &self,
         pack_name: &str,
-        honor_user_settings: bool,
+        ignored: IgnoredUserSettings,
     ) -> anyhow::Result<Vec<PackAddon>> {
         let addons = walk_packs(self, pack_name, |handle, name| async move {
-            // Without optionals the user settings are irrelevant, so don't
-            // require them (the server has none).
-            let (config, settings) = if honor_user_settings {
-                handle.get_pack_with_settings(&name).await?
-            } else {
+            // When nothing in them is relevant, don't require the user settings
+            // (the server has none).
+            let (config, mut settings) = if ignored.optionals && ignored.disabled_addons {
                 (handle.get_pack(&name).await?, PackUserSettings::default())
+            } else {
+                handle.get_pack_with_settings(&name).await?
             };
+
+            if ignored.optionals {
+                settings.enabled_optionals.clear();
+            }
+            if ignored.disabled_addons {
+                settings.disabled_addons.clear();
+            }
 
             Ok(config.active_addons(&settings).collect::<Vec<_>>())
         })
@@ -60,11 +67,9 @@ where
     async fn get_launch_addons(
         &self,
         pack_name: &str,
-        honor_user_settings: bool,
+        ignored: IgnoredUserSettings,
     ) -> anyhow::Result<Vec<PackAddon>> {
-        let mut addons = self
-            .get_active_addons(pack_name, honor_user_settings)
-            .await?;
+        let mut addons = self.get_active_addons(pack_name, ignored).await?;
 
         let config = self.get_pack(pack_name).await?;
         addons.extend(needed_cdlc_compat(&config)?);
@@ -124,7 +129,10 @@ mod tests {
             .enabled_optional("@parent_opt_on")
             .build();
 
-        let addons = mock.get_active_addons("child", true).await.unwrap();
+        let addons = mock
+            .get_active_addons("child", IgnoredUserSettings::NONE)
+            .await
+            .unwrap();
 
         assert_eq!(
             names(&addons),
@@ -152,7 +160,10 @@ mod tests {
             .enabled_optional("@parent_opt")
             .build();
 
-        let addons = mock.get_active_addons("child", false).await.unwrap();
+        let addons = mock
+            .get_active_addons("child", IgnoredUserSettings::ALL)
+            .await
+            .unwrap();
 
         assert_eq!(
             names(&addons),
@@ -177,7 +188,10 @@ mod tests {
             .enabled_optional("@parent_opt")
             .build();
 
-        let addons = mock.get_active_addons("child", true).await.unwrap();
+        let addons = mock
+            .get_active_addons("child", IgnoredUserSettings::NONE)
+            .await
+            .unwrap();
 
         assert_eq!(
             names(&addons),
@@ -186,6 +200,52 @@ mod tests {
                 ("child", "@child_req"),
                 ("parent", "@parent_opt"),
                 ("parent", "@parent_req")
+            ]
+        );
+    }
+
+    #[tokio::test]
+    async fn ignores_optionals_and_disabled_addons_independently() {
+        let mut mock = MockHandle::new();
+        mock.mock_pack("child")
+            .parent("parent")
+            .optional("@child_opt")
+            .required("@child_disabled")
+            .enabled_optional("@child_opt")
+            .disabled_addon("@child_disabled")
+            .build();
+        mock.mock_pack("parent")
+            .optional("@parent_opt")
+            .required("@parent_disabled")
+            .enabled_optional("@parent_opt")
+            .disabled_addon("@parent_disabled")
+            .build();
+
+        let without_optionals = IgnoredUserSettings {
+            optionals: true,
+            ..IgnoredUserSettings::NONE
+        };
+        let addons = mock
+            .get_active_addons("child", without_optionals)
+            .await
+            .unwrap();
+        assert_eq!(names(&addons), vec![]);
+
+        let with_disabled = IgnoredUserSettings {
+            disabled_addons: true,
+            ..IgnoredUserSettings::NONE
+        };
+        let addons = mock
+            .get_active_addons("child", with_disabled)
+            .await
+            .unwrap();
+        assert_eq!(
+            names(&addons),
+            vec![
+                ("child", "@child_disabled"),
+                ("child", "@child_opt"),
+                ("parent", "@parent_disabled"),
+                ("parent", "@parent_opt"),
             ]
         );
     }

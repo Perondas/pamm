@@ -146,13 +146,44 @@ class PackDetails extends StatelessWidget {
         if (mmSettings.mmModeEnabled) ...[
           const SizedBox(height: 12),
           _CheckboxRow(
-            label: 'Launch without user preferences',
-            value: !mmSettings.honorUserSettings,
+            label: 'Launch vanilla pack',
+            value: mmSettings.ignoreAll,
             onChanged: (value) => settingsService.update(
-              (settings) => settings.mmSettings.honorUserSettings = !value,
+              (settings) => settings.mmSettings.setIgnoreAll(value),
             ),
             hint:
-                'When enabled, the pack will ignore user preferences and launch with default settings. No optionals, ignores disabled addons and user enabled externals',
+                'When enabled, the pack will ignore user preferences and launch with default settings. Use the options below to only ignore some of them',
+          ),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 16,
+            children: [
+              _CheckboxRow(
+                label: 'Ignore optionals',
+                value: mmSettings.ignoreOptionals,
+                onChanged: (value) => settingsService.update(
+                  (settings) => settings.mmSettings.ignoreOptionals = value,
+                ),
+                hint: 'Launch without optionals, even the enabled ones',
+              ),
+              _CheckboxRow(
+                label: 'Ignore externals',
+                value: mmSettings.ignoreExternals,
+                onChanged: (value) => settingsService.update(
+                  (settings) => settings.mmSettings.ignoreExternals = value,
+                ),
+                hint: 'Launch without the externals you added',
+              ),
+              _CheckboxRow(
+                label: 'Ignore disabled addons',
+                value: mmSettings.ignoreDisabledAddons,
+                onChanged: (value) => settingsService.update(
+                  (settings) =>
+                      settings.mmSettings.ignoreDisabledAddons = value,
+                ),
+                hint: 'Launch with all required addons, even the disabled ones',
+              ),
+            ],
           ),
         ],
       ],
@@ -267,21 +298,24 @@ class _CheckboxRow extends StatelessWidget {
   });
 
   final String label;
-  final bool value;
+
+  /// Null shows the checkbox as partially checked.
+  final bool? value;
   final ValueChanged<bool> onChanged;
   final String? hint;
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: () => onChanged(!value),
+      onTap: () => onChanged(!(value ?? false)),
       borderRadius: BorderRadius.circular(4),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Checkbox(
             value: value,
-            onChanged: (value) => onChanged(value ?? false),
+            tristate: value == null,
+            onChanged: (_) => onChanged(!(value ?? false)),
             visualDensity: VisualDensity.compact,
           ),
           Text(label),
