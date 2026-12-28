@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:pamm_ui/src/util/chained_navigation.dart';
 import 'package:pamm_ui/src/util/file_size.dart';
 import 'package:pamm_ui/src/pages/download_screen/main.dart';
 import 'package:pamm_ui/src/rust/api/commands/pack_sync/get_diff.dart';
@@ -170,13 +171,12 @@ class _SyncScreenState extends State<SyncScreen> {
     final theme = Theme.of(context);
     return FilledButton.icon(
       onPressed: () {
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(
-            builder: (context) => DownloadScreen(
-              widget.packName,
-              widget.repoPath,
-              multiDiffResult!,
-            ),
+        replaceChained(
+          context,
+          (context) => DownloadScreen(
+            widget.packName,
+            widget.repoPath,
+            multiDiffResult!,
           ),
         );
       },

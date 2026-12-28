@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:pamm_ui/src/util/chained_navigation.dart';
 import 'package:pamm_ui/src/util/file_size.dart';
 import 'package:pamm_ui/src/pages/download_single_pack_screen/main.dart';
 import 'package:pamm_ui/src/rust/api/commands/pack_sync/file_change.dart';
@@ -128,13 +129,12 @@ class _SyncSinglePackScreenState extends State<SyncSinglePackScreen> {
 
   Widget _buildDownloadButton(BuildContext context) => ElevatedButton(
     onPressed: () {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
-          builder: (context) => DownloadSinglePackScreen(
-            widget.packName,
-            widget.repoPath,
-            diffResult!,
-          ),
+      replaceChained(
+        context,
+        (context) => DownloadSinglePackScreen(
+          widget.packName,
+          widget.repoPath,
+          diffResult!,
         ),
       );
     },

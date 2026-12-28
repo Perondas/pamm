@@ -9,6 +9,7 @@ import 'package:pamm_ui/src/rust/api/commands/local_pack/remove_local_pack.dart'
 import 'package:pamm_ui/src/rust/api/commands/local_pack/sync_local_pack.dart';
 import 'package:pamm_ui/src/services/debug_settings_service.dart';
 import 'package:pamm_ui/src/services/settings_service.dart';
+import 'package:pamm_ui/src/util/chained_navigation.dart';
 import 'package:pamm_ui/src/widgets/confirm_dialog.dart';
 import 'package:pamm_ui/src/widgets/workshop_addons_notice.dart';
 
@@ -54,14 +55,13 @@ Future<void> syncPack(BuildContext context, PackStateManager pack) async {
       _showError(context, "Error syncing pack: $e");
     }
   } else {
-    await Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => debugSettingsService.useLegacySinglePackSync
-            ? SyncSinglePackScreen(pack.packName, pack.repoPath)
-            : SyncScreen(pack.packName, pack.repoPath),
-      ),
+    await pushChained(
+      context,
+      (context) => debugSettingsService.useLegacySinglePackSync
+          ? SyncSinglePackScreen(pack.packName, pack.repoPath)
+          : SyncScreen(pack.packName, pack.repoPath),
     );
-    // Re-check status after returning from sync
+    // Re-check status after returning from the sync or download screen
     pack.checkStatus();
   }
 }

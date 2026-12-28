@@ -1,7 +1,6 @@
-use crate::api::commands::pack_sync::cancellation::{
-    forget_checksum_index, DownloadCancelToken, DownloadOutcome,
-};
+use crate::api::commands::pack_sync::cancellation::{DownloadCancelToken, DownloadOutcome};
 use crate::api::commands::pack_sync::get_diff::OpaqueDiff;
+use crate::api::commands::pack_sync::index_pack::index_pack;
 use crate::api::progress_reporting::DartProgressReporter;
 use pamm_lib::application::repo::client::ClientRepoHandle;
 use pamm_lib::infrastructure::progress::progress_reporter::ProgressReporter;
@@ -20,8 +19,9 @@ pub async fn sync_pack_with_parents(
         return Ok(DownloadOutcome::Completed);
     }
 
-    let pack_names: Vec<String> = inner
+    let changed_packs: Vec<String> = inner
         .iter()
+        .filter(|d| d.has_changes())
         .map(|d| d.get_pack_name().to_string())
         .collect();
 
@@ -41,14 +41,12 @@ pub async fn sync_pack_with_parents(
     match applied {
         Some(result) => {
             result?;
+            for pack_name in &changed_packs {
+                index_pack(&handle, pack_name, dart_progress_reporter.clone()).await?;
+            }
             Ok(DownloadOutcome::Completed)
         }
         None => {
-            // The packs are applied one after another and it is not known how
-            // far this got, so every pack in the chain counts as unfinished.
-            for pack_name in &pack_names {
-                forget_checksum_index(repo_dir, pack_name).await;
-            }
             dart_progress_reporter.report_message("Download cancelled");
             dart_progress_reporter.finish();
             Ok(DownloadOutcome::Cancelled)
