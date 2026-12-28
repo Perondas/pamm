@@ -3,7 +3,6 @@ use log::warn;
 use std::fmt::Debug;
 use std::fs;
 use std::fs::symlink_metadata;
-use std::os::linux::fs::MetadataExt;
 use std::path::Path;
 
 /// Create a symlink at `link` pointing to `target`. If `link` already exists as a
@@ -78,7 +77,7 @@ fn same_content(
         fs::metadata(right.as_ref()).context(anyhow!("Failed to read metadata for {:?}", right))?;
 
     // Cheap check first
-    if link_meta.st_size() != target_meta.st_size() {
+    if link_meta.len() != target_meta.len() {
         return Ok(false);
     }
 
