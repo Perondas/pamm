@@ -76,7 +76,7 @@ impl ClientRepoHandle {
             .collect();
         let actual_addons: HashSet<_> = local_checksum_index.checksums.keys().collect();
 
-        if expected_addons != actual_addons {
+        if !actual_addons.is_superset(&expected_addons) {
             debug!(
                 "Local addons for pack '{}' do not match expected addons based on config/settings. Assuming not up to date.",
                 pack_name
