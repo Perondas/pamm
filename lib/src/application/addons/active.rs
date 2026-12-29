@@ -2,6 +2,7 @@ use crate::application::pack::read::get_pack::GetPack;
 use crate::domain::addon::PackAddon;
 use crate::domain::pack::pack_config::PackConfig;
 use crate::domain::pack::pack_user_settings::{IgnoredUserSettings, PackUserSettings};
+#[cfg(feature = "client")]
 use crate::platform::steam::has_cdlc_installed::has_cdlc_installed;
 use crate::support::collect_packs::walk_packs;
 use anyhow::Context;
@@ -72,6 +73,7 @@ where
         let mut addons = self.get_active_addons(pack_name, ignored).await?;
 
         let config = self.get_pack(pack_name).await?;
+        #[cfg(feature = "client")]
         addons.extend(needed_cdlc_compat(&config)?);
 
         Ok(addons)
@@ -80,6 +82,7 @@ where
 
 /// The compat addon this machine needs for the pack's CDLC: only when the pack
 /// enables a CDLC that is not installed here.
+#[cfg(feature = "client")]
 pub(crate) fn needed_cdlc_compat(config: &PackConfig) -> anyhow::Result<Vec<PackAddon>> {
     let mut addons = Vec::new();
 

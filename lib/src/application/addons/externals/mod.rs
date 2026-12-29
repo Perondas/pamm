@@ -1,4 +1,5 @@
 pub mod external_addon;
+#[cfg(feature = "client")]
 pub mod get_all_stored_externals;
 pub mod get_externals_paths;
 pub mod save_externals;
