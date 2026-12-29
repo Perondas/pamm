@@ -38,9 +38,4 @@ pub async fn workshop_addons_not_found(
         .collect())
 }
 
-#[err_wrap]
-pub async fn subscribe_to_item(workshop_id: u64) -> anyhow::Result<()> {
-    pamm_lib::platform::steam::workshop::subscribe_to_item(workshop_id).await?;
 
-    Ok(())
-}

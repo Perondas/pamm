@@ -26,6 +26,7 @@ import 'api/commands/pack_sync/file_change.dart';
 import 'api/commands/pack_sync/get_diff.dart';
 import 'api/commands/pack_sync/get_diffs_with_parents.dart';
 import 'api/commands/pack_sync/quick_check.dart';
+import 'api/commands/pack_sync/subscribe_to_item.dart';
 import 'api/commands/pack_sync/sync_pack.dart';
 import 'api/commands/pack_sync/sync_pack_with_parents.dart';
 import 'api/commands/pack_sync/workshop_addons.dart';
@@ -97,7 +98,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -1975450163;
+  int get rustContentHash => -174123322;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -272,8 +273,8 @@ abstract class RustLibApi extends BaseApi {
     required List<String> disabledAddons,
   });
 
-  Future<void> crateApiCommandsPackSyncWorkshopAddonsSubscribeToItem({
-    required BigInt workshopId,
+  Future<void> crateApiCommandsPackSyncSubscribeToItemSubscribeToWorkshopItem({
+    required String workshopId,
   });
 
   Future<RepoConfig> crateApiCommandsSyncConfigSyncConfig({
@@ -1553,14 +1554,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
-  Future<void> crateApiCommandsPackSyncWorkshopAddonsSubscribeToItem({
-    required BigInt workshopId,
+  Future<void> crateApiCommandsPackSyncSubscribeToItemSubscribeToWorkshopItem({
+    required String workshopId,
   }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_u_64(workshopId, serializer);
+          sse_encode_String(workshopId, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
@@ -1573,7 +1574,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_AnyhowException,
         ),
         constMeta:
-            kCrateApiCommandsPackSyncWorkshopAddonsSubscribeToItemConstMeta,
+            kCrateApiCommandsPackSyncSubscribeToItemSubscribeToWorkshopItemConstMeta,
         argValues: [workshopId],
         apiImpl: this,
       ),
@@ -1581,9 +1582,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   TaskConstMeta
-  get kCrateApiCommandsPackSyncWorkshopAddonsSubscribeToItemConstMeta =>
+  get kCrateApiCommandsPackSyncSubscribeToItemSubscribeToWorkshopItemConstMeta =>
       const TaskConstMeta(
-        debugName: "subscribe_to_item",
+        debugName: "subscribe_to_workshop_item",
         argNames: ["workshopId"],
       );
 

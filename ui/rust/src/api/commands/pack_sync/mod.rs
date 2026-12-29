@@ -7,3 +7,4 @@ pub mod quick_check;
 pub mod sync_pack;
 pub mod sync_pack_with_parents;
 pub mod workshop_addons;
+pub mod subscribe_to_item;

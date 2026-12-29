@@ -17,11 +17,6 @@ Future<List<WorkshopAddonNotFound>> workshopAddonsNotFound({
       packName: packName,
     );
 
-Future<void> subscribeToItem({required BigInt workshopId}) =>
-    RustLib.instance.api.crateApiCommandsPackSyncWorkshopAddonsSubscribeToItem(
-      workshopId: workshopId,
-    );
-
 /// A workshop addon the pack needs, but that could not be found on this machine.
 class WorkshopAddonNotFound {
   final String name;
