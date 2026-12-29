@@ -1,8 +1,6 @@
 use crate::platform::steam::ARMA_APP_ID;
 use anyhow::anyhow;
-use log::error;
 use std::pin::Pin;
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::task::{Poll, Waker};
 use std::time::Duration;
@@ -32,19 +30,13 @@ pub async fn subscribe_to_item(id: u64) -> anyhow::Result<()> {
         .subscribe_item(PublishedFileId::from(id), move |res| c.supply(res));
 
     let c = client.clone();
-    let stop = Arc::new(AtomicBool::new(false));
-    let s = stop.clone();
 
     let handle = tokio::spawn(async move {
         let mut count = 0;
-        while count <= 10 && !s.load(Ordering::Relaxed) {
+        while count < 10 {
             c.run_callbacks();
             sleep(Duration::from_millis(100)).await;
             count += 1;
-        }
-
-        if !s.load(Ordering::Relaxed) {
-            error!("Steam callback took too long!")
         }
     });
 

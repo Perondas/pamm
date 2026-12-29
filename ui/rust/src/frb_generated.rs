@@ -42,7 +42,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1140911741;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1975450163;
 
 // Section: executor
 
@@ -626,13 +626,13 @@ fn wire__crate__api__commands__linux_setup__linux_setup_info_impl(
             };
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_repo_dir = <String>::sse_decode(&mut deserializer);
+            let api__repo_dir = <String>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| async move {
                 transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
                     (move || async move {
                         let output_ok =
-                            crate::api::commands::linux_setup::linux_setup_info(api_repo_dir)
+                            crate::api::commands::linux_setup::linux_setup_info(api__repo_dir)
                                 .await?;
                         std::result::Result::Ok(output_ok)
                     })()
@@ -957,15 +957,15 @@ fn wire__crate__api__commands__proton__proton_install_teamspeak_impl(
             };
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_installer = <String>::sse_decode(&mut deserializer);
-            let api_silent = <bool>::sse_decode(&mut deserializer);
+            let api__installer = <String>::sse_decode(&mut deserializer);
+            let api__silent = <bool>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
                     (move || {
                         let output_ok = crate::api::commands::proton::proton_install_teamspeak(
-                            api_installer,
-                            api_silent,
+                            api__installer,
+                            api__silent,
                         )?;
                         std::result::Result::Ok(output_ok)
                     })(),
@@ -1064,13 +1064,13 @@ fn wire__crate__api__commands__proton__proton_open_explorer_impl(
             };
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_path = <Option<String>>::sse_decode(&mut deserializer);
+            let api__path = <Option<String>>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
                     (move || {
                         let output_ok =
-                            crate::api::commands::proton::proton_open_explorer(api_path)?;
+                            crate::api::commands::proton::proton_open_explorer(api__path)?;
                         std::result::Result::Ok(output_ok)
                     })(),
                 )
@@ -1390,6 +1390,46 @@ let api_disabled_addons = <Vec<String>>::sse_decode(&mut deserializer);deseriali
                          let output_ok = crate::api::commands::disabled_addons::store_disabled_addons::store_disabled_addons(api_repo_path, api_pack_name, api_disabled_addons).await?;   std::result::Result::Ok(output_ok)
                     })().await)
                 } })
+}
+fn wire__crate__api__commands__pack_sync__workshop_addons__subscribe_to_item_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "subscribe_to_item",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_workshop_id = <u64>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
+                    (move || async move {
+                        let output_ok =
+                            crate::api::commands::pack_sync::workshop_addons::subscribe_to_item(
+                                api_workshop_id,
+                            )
+                            .await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
 }
 fn wire__crate__api__commands__sync_config__sync_config_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
@@ -2415,11 +2455,12 @@ fn pde_ffi_dispatcher_primary_impl(
 32 => wire__crate__api__commands__user_repo_settings__save_settings__save_settings_impl(port, ptr, rust_vec_len, data_len),
 33 => wire__crate__api__commands__params__set_launch_params_impl(port, ptr, rust_vec_len, data_len),
 35 => wire__crate__api__commands__disabled_addons__store_disabled_addons__store_disabled_addons_impl(port, ptr, rust_vec_len, data_len),
-36 => wire__crate__api__commands__sync_config__sync_config_impl(port, ptr, rust_vec_len, data_len),
-37 => wire__crate__api__commands__local_pack__sync_local_pack__sync_local_pack_impl(port, ptr, rust_vec_len, data_len),
-38 => wire__crate__api__commands__pack_sync__sync_pack__sync_pack_impl(port, ptr, rust_vec_len, data_len),
-39 => wire__crate__api__commands__pack_sync__sync_pack_with_parents__sync_pack_with_parents_impl(port, ptr, rust_vec_len, data_len),
-40 => wire__crate__api__commands__pack_sync__workshop_addons__workshop_addons_not_found_impl(port, ptr, rust_vec_len, data_len),
+36 => wire__crate__api__commands__pack_sync__workshop_addons__subscribe_to_item_impl(port, ptr, rust_vec_len, data_len),
+37 => wire__crate__api__commands__sync_config__sync_config_impl(port, ptr, rust_vec_len, data_len),
+38 => wire__crate__api__commands__local_pack__sync_local_pack__sync_local_pack_impl(port, ptr, rust_vec_len, data_len),
+39 => wire__crate__api__commands__pack_sync__sync_pack__sync_pack_impl(port, ptr, rust_vec_len, data_len),
+40 => wire__crate__api__commands__pack_sync__sync_pack_with_parents__sync_pack_with_parents_impl(port, ptr, rust_vec_len, data_len),
+41 => wire__crate__api__commands__pack_sync__workshop_addons__workshop_addons_not_found_impl(port, ptr, rust_vec_len, data_len),
                         _ => unreachable!(),
                     }
 }
