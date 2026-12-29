@@ -1,5 +1,6 @@
 use crate::platform::steam::ARMA_APP_ID;
 use anyhow::anyhow;
+use log::{debug, trace};
 use std::pin::Pin;
 use std::sync::{Arc, Mutex};
 use std::task::{Poll, Waker};
@@ -12,12 +13,18 @@ static CLIENT: tokio::sync::Mutex<Option<Client>> = tokio::sync::Mutex::const_ne
 pub async fn subscribe_to_item(id: u64) -> anyhow::Result<()> {
     let mut client = CLIENT.lock().await;
 
+    debug!("Subscribing to item: {}", id);
+
     if client.is_none() {
+        trace!("Init new steam client");
+
         // Only init once. If this fails we don't fill the mutex with a broken one.
         // This does mean that if a client fails after we initialized it, we can never get back to
         // a good state
         let new = Client::init_app(ARMA_APP_ID)?;
         client.replace(new);
+
+        trace!("Init new steam client success");
     }
 
     let client = client.as_ref().unwrap();
@@ -38,6 +45,8 @@ pub async fn subscribe_to_item(id: u64) -> anyhow::Result<()> {
             sleep(Duration::from_millis(100)).await;
             count += 1;
         }
+
+        trace!("Finishing timeout loop");
     });
 
     tokio::select! {
@@ -62,6 +71,8 @@ struct Callback {
 
 impl Callback {
     fn supply(&self, response: Result<(), SteamError>) {
+        trace!("Got Steam response: {:?}", response);
+
         let mut state = self.state.lock().unwrap();
 
         state.1.replace(response);
