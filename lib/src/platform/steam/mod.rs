@@ -8,8 +8,9 @@ pub mod find_steam_dir;
 pub mod find_workshop_folder;
 pub mod get_workshop_item_path;
 pub mod has_cdlc_installed;
-#[cfg(all(target_os = "linux", feature = "client"))]
+#[cfg(target_os = "linux")]
 pub mod linux_launch_setup;
-#[cfg(all(target_os = "linux", feature = "client"))]
+#[cfg(target_os = "linux")]
 pub mod linux_setup;
 pub mod steam_install;
+pub mod workshop;
