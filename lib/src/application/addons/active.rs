@@ -1,11 +1,12 @@
 use crate::application::pack::read::get_pack::GetPack;
 use crate::domain::addon::PackAddon;
-use crate::domain::pack::pack_config::PackConfig;
 use crate::domain::pack::pack_user_settings::{IgnoredUserSettings, PackUserSettings};
-#[cfg(feature = "client")]
-use crate::platform::steam::has_cdlc_installed::has_cdlc_installed;
 use crate::support::collect_packs::walk_packs;
-use anyhow::Context;
+#[cfg(feature = "client")]
+use {
+    crate::domain::pack::pack_config::PackConfig,
+    crate::platform::steam::has_cdlc_installed::has_cdlc_installed, anyhow::Context,
+};
 
 pub trait GetActiveAddons {
     /// Gets the addons that take part in launching the pack: the required
@@ -70,11 +71,13 @@ where
         pack_name: &str,
         ignored: IgnoredUserSettings,
     ) -> anyhow::Result<Vec<PackAddon>> {
-        let mut addons = self.get_active_addons(pack_name, ignored).await?;
+        let addons = self.get_active_addons(pack_name, ignored).await?;
 
-        let config = self.get_pack(pack_name).await?;
         #[cfg(feature = "client")]
-        addons.extend(needed_cdlc_compat(&config)?);
+        let addons = {
+            let config = self.get_pack(pack_name).await?;
+            [addons, needed_cdlc_compat(&config)?].concat()
+        };
 
         Ok(addons)
     }
