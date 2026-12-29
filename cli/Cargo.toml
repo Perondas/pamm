@@ -30,6 +30,8 @@ copyright = "2026, Perondas"
 license-file = ["../LICENSE"]
 assets = [
     ["target/release/pamm_cli", "usr/bin/", "755"],
+    # Put there by .github/scripts/copy-steam-api.sh, found through the rpath set in build.rs.
+    ["target/release/libsteam_api.so", "usr/lib/pamm_cli/", "644"],
     # Rendered by build.rs. Left uncompressed: cargo-deb only gzips non-built assets.
     ["target/release/man/*", "usr/share/man/man1/", "644"],
 ]
@@ -46,3 +48,6 @@ pamm_cli = { path = "/usr/bin/pamm_cli" }
 # Rendered by build.rs. Relative to `.rpm`; the spec's brp-compress gzips them.
 [package.metadata.rpm.files]
 "../../target/release/man" = { path = "/usr/share/man/man1" }
+# Put there by .github/scripts/copy-steam-api.sh. Executable, as rpm only scans
+# executable files for the libraries they provide.
+"../../target/release/libsteam_api.so" = { path = "/usr/lib/pamm_cli/libsteam_api.so", mode = "755" }

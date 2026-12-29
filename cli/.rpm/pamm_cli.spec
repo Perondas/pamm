@@ -29,4 +29,5 @@ rm -rf %{buildroot}
 %files
 %defattr(-,root,root,-)
 %{_bindir}/*
+%{_prefix}/lib/pamm_cli/libsteam_api.so
 %{_mandir}/man1/*
