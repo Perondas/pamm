@@ -29,7 +29,7 @@ pub async fn sync_this_pack_only_command(
 
     if !diff.has_changes() {
         println!("No changes found.");
-        return report_workshop_addons_not_found(&repo_handle, &args.name).await;
+        return report_workshop_addons_not_found(&repo_handle, &args.name, args.yes).await;
     }
 
     println!("{}", diff.to_pretty_string());
@@ -53,5 +53,5 @@ pub async fn sync_this_pack_only_command(
 
     println!("Pack synchronized successfully.");
 
-    report_workshop_addons_not_found(&repo_handle, &args.name).await
+    report_workshop_addons_not_found(&repo_handle, &args.name, args.yes).await
 }

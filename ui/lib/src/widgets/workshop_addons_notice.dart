@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:pamm_ui/src/rust/api/commands/pack_sync/subscribe_to_item.dart';
 import 'package:pamm_ui/src/rust/api/commands/pack_sync/workshop_addons.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -88,6 +89,10 @@ class _WorkshopAddonsNoticeState extends State<WorkshopAddonsNotice> {
               trailing: _buildCheckAgainButton(),
             ),
             ...notFound.map((addon) => WorkshopAddonTile(addon: addon)),
+            Padding(
+              padding: const EdgeInsets.all(8),
+              child: SubscribeAllButton(addons: notFound),
+            ),
           ],
         ),
       ),
@@ -98,6 +103,88 @@ class _WorkshopAddonsNoticeState extends State<WorkshopAddonsNotice> {
     onPressed: _checking ? null : _check,
     child: const Text('Check again'),
   );
+}
+
+/// Subscribes to the given workshop addons one after the other, stopping at the
+/// first failure. The outcome is shown below the button.
+class SubscribeAllButton extends StatefulWidget {
+  const SubscribeAllButton({
+    super.key,
+    required this.addons,
+    this.subscribe = subscribeToWorkshopItem,
+  });
+
+  final List<WorkshopAddonNotFound> addons;
+
+  /// Subscribes to a single workshop item. Replaced in tests.
+  final Future<void> Function({required String workshopId}) subscribe;
+
+  @override
+  State<SubscribeAllButton> createState() => _SubscribeAllButtonState();
+}
+
+class _SubscribeAllButtonState extends State<SubscribeAllButton> {
+  bool _subscribing = false;
+  bool _failed = false;
+  String? _status;
+
+  Future<void> _subscribeAll() async {
+    // The list may be replaced by "Check again" while we are subscribing.
+    final addons = widget.addons;
+    setState(() {
+      _subscribing = true;
+      _failed = false;
+    });
+
+    for (final (i, addon) in addons.indexed) {
+      setState(() {
+        _status =
+            'Subscribing to ${addon.name} (${i + 1} of ${addons.length})…';
+      });
+      try {
+        await widget.subscribe(workshopId: addon.workshopId);
+      } catch (e) {
+        if (!mounted) return;
+        setState(() {
+          _subscribing = false;
+          _failed = true;
+          _status = 'Failed to subscribe to ${addon.name}: $e';
+        });
+        return;
+      }
+      if (!mounted) return;
+    }
+
+    setState(() {
+      _subscribing = false;
+      _status = 'Subscribed. Let Steam finish downloading before launching.';
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final status = _status;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        FilledButton.icon(
+          onPressed: _subscribing ? null : _subscribeAll,
+          icon: const Icon(Icons.playlist_add),
+          label: const Text('Subscribe to all'),
+        ),
+        if (status != null) ...[
+          const SizedBox(height: 8),
+          Text(
+            status,
+            textAlign: TextAlign.center,
+            style: _failed
+                ? TextStyle(color: Theme.of(context).colorScheme.error)
+                : null,
+          ),
+        ],
+      ],
+    );
+  }
 }
 
 /// A single workshop addon that was not found, with a link to subscribe.
@@ -158,6 +245,8 @@ Future<void> showWorkshopAddonsDialogIfNeeded(
             const Text(_explanation),
             const SizedBox(height: 8),
             ...notFound.map((addon) => WorkshopAddonTile(addon: addon)),
+            const SizedBox(height: 8),
+            SubscribeAllButton(addons: notFound),
           ],
         ),
       ),

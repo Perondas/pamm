@@ -23,7 +23,7 @@ pub async fn sync_pack_command(args: SyncPackArgs, log_wrapper: LogWrapper) -> a
         repo_handle
             .sync_local_pack(&args.name, &progress_reporter)
             .await?;
-        return report_workshop_addons_not_found(&repo_handle, &args.name).await;
+        return report_workshop_addons_not_found(&repo_handle, &args.name, args.yes).await;
     }
 
     if args.yes {
@@ -38,7 +38,7 @@ pub async fn sync_pack_command(args: SyncPackArgs, log_wrapper: LogWrapper) -> a
 
     if diffs.iter().all(|d| !d.has_changes()) {
         println!("No changes found.");
-        return report_workshop_addons_not_found(&repo_handle, &args.name).await;
+        return report_workshop_addons_not_found(&repo_handle, &args.name, args.yes).await;
     }
 
     println!("{}", diffs.to_pretty_string());
@@ -80,7 +80,7 @@ pub async fn sync_pack_command(args: SyncPackArgs, log_wrapper: LogWrapper) -> a
 
     println!("Pack synchronized successfully.");
 
-    report_workshop_addons_not_found(&repo_handle, &args.name).await
+    report_workshop_addons_not_found(&repo_handle, &args.name, args.yes).await
 }
 
 pub(super) struct DialogerInteractor;

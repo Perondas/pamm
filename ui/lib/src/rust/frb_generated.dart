@@ -26,6 +26,7 @@ import 'api/commands/pack_sync/file_change.dart';
 import 'api/commands/pack_sync/get_diff.dart';
 import 'api/commands/pack_sync/get_diffs_with_parents.dart';
 import 'api/commands/pack_sync/quick_check.dart';
+import 'api/commands/pack_sync/subscribe_to_item.dart';
 import 'api/commands/pack_sync/sync_pack.dart';
 import 'api/commands/pack_sync/sync_pack_with_parents.dart';
 import 'api/commands/pack_sync/workshop_addons.dart';
@@ -97,7 +98,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 1140911741;
+  int get rustContentHash => -174123322;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -270,6 +271,10 @@ abstract class RustLibApi extends BaseApi {
     required String repoPath,
     required String packName,
     required List<String> disabledAddons,
+  });
+
+  Future<void> crateApiCommandsPackSyncSubscribeToItemSubscribeToWorkshopItem({
+    required String workshopId,
   });
 
   Future<RepoConfig> crateApiCommandsSyncConfigSyncConfig({
@@ -1549,6 +1554,41 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<void> crateApiCommandsPackSyncSubscribeToItemSubscribeToWorkshopItem({
+    required String workshopId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(workshopId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 36,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta:
+            kCrateApiCommandsPackSyncSubscribeToItemSubscribeToWorkshopItemConstMeta,
+        argValues: [workshopId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta
+  get kCrateApiCommandsPackSyncSubscribeToItemSubscribeToWorkshopItemConstMeta =>
+      const TaskConstMeta(
+        debugName: "subscribe_to_workshop_item",
+        argNames: ["workshopId"],
+      );
+
+  @override
   Future<RepoConfig> crateApiCommandsSyncConfigSyncConfig({
     required String repoPath,
   }) {
@@ -1560,7 +1600,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 36,
+            funcId: 37,
             port: port_,
           );
         },
@@ -1592,7 +1632,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 37,
+            funcId: 38,
             port: port_,
           );
         },
@@ -1644,7 +1684,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 38,
+            funcId: 39,
             port: port_,
           );
         },
@@ -1705,7 +1745,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 39,
+            funcId: 40,
             port: port_,
           );
         },
@@ -1743,7 +1783,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 40,
+            funcId: 41,
             port: port_,
           );
         },
@@ -2400,13 +2440,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   WorkshopAddonNotFound dco_decode_workshop_addon_not_found(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 4)
-      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    if (arr.length != 5)
+      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
     return WorkshopAddonNotFound(
       name: dco_decode_String(arr[0]),
       packName: dco_decode_String(arr[1]),
-      url: dco_decode_String(arr[2]),
-      steamUrl: dco_decode_String(arr[3]),
+      workshopId: dco_decode_String(arr[2]),
+      url: dco_decode_String(arr[3]),
+      steamUrl: dco_decode_String(arr[4]),
     );
   }
 
@@ -3154,11 +3195,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_name = sse_decode_String(deserializer);
     var var_packName = sse_decode_String(deserializer);
+    var var_workshopId = sse_decode_String(deserializer);
     var var_url = sse_decode_String(deserializer);
     var var_steamUrl = sse_decode_String(deserializer);
     return WorkshopAddonNotFound(
       name: var_name,
       packName: var_packName,
+      workshopId: var_workshopId,
       url: var_url,
       steamUrl: var_steamUrl,
     );
@@ -3862,6 +3905,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.name, serializer);
     sse_encode_String(self.packName, serializer);
+    sse_encode_String(self.workshopId, serializer);
     sse_encode_String(self.url, serializer);
     sse_encode_String(self.steamUrl, serializer);
   }

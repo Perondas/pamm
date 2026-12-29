@@ -11,10 +11,14 @@ project(${PROJECT_NAME} LANGUAGES CXX)
 include("../cargokit/cmake/cargokit.cmake")
 apply_cargokit(${PROJECT_NAME} ../../../../../../rust rust_lib_ui "")
 
+include("../cmake/steam_api.cmake")
+bundle_steam_api(${PROJECT_NAME} STEAM_API_LIB)
+
 # List of absolute paths to libraries that should be bundled with the plugin.
 # This list could contain prebuilt libraries, or libraries created by an
 # external build triggered from this build file.
 set(rust_lib_ui_bundled_libraries
   "${${PROJECT_NAME}_cargokit_lib}"
+  "${STEAM_API_LIB}"
   PARENT_SCOPE
 )

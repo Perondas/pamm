@@ -10,6 +10,12 @@ use std::path::PathBuf;
 fn main() -> std::io::Result<()> {
     println!("cargo:rerun-if-changed=build.rs");
 
+    // libsteam_api.so sits next to the binary in the archives, and in
+    // /usr/lib/pamm_cli when installed from the deb or rpm.
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("linux") {
+        println!("cargo:rustc-link-arg-bins=-Wl,-rpath,$ORIGIN:$ORIGIN/../lib/pamm_cli");
+    }
+
     let out_dir = PathBuf::from(std::env::var_os("OUT_DIR").ok_or(std::io::ErrorKind::NotFound)?);
 
     // OUT_DIR is target/<profile>/build/pamm_cli-<hash>/out, or
