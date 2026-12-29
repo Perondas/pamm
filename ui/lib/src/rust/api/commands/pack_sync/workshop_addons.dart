@@ -21,6 +21,7 @@ Future<List<WorkshopAddonNotFound>> workshopAddonsNotFound({
 class WorkshopAddonNotFound {
   final String name;
   final String packName;
+  final String workshopId;
 
   /// The Steam workshop page, where the user can subscribe to the addon.
   final String url;
@@ -31,13 +32,18 @@ class WorkshopAddonNotFound {
   const WorkshopAddonNotFound({
     required this.name,
     required this.packName,
+    required this.workshopId,
     required this.url,
     required this.steamUrl,
   });
 
   @override
   int get hashCode =>
-      name.hashCode ^ packName.hashCode ^ url.hashCode ^ steamUrl.hashCode;
+      name.hashCode ^
+      packName.hashCode ^
+      workshopId.hashCode ^
+      url.hashCode ^
+      steamUrl.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -46,6 +52,7 @@ class WorkshopAddonNotFound {
           runtimeType == other.runtimeType &&
           name == other.name &&
           packName == other.packName &&
+          workshopId == other.workshopId &&
           url == other.url &&
           steamUrl == other.steamUrl;
 }

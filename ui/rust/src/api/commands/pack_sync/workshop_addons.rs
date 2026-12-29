@@ -6,6 +6,7 @@ use std::path::Path;
 pub struct WorkshopAddonNotFound {
     pub name: String,
     pub pack_name: String,
+    pub workshop_id: String,
     /// The Steam workshop page, where the user can subscribe to the addon.
     pub url: String,
     /// The same page, opened in the Steam client.
@@ -28,14 +29,14 @@ pub async fn workshop_addons_not_found(
         .filter_map(|addon| {
             let url = addon.workshop_url()?;
             let steam_url = addon.workshop_steam_url()?;
+            let workshop_id = addon.settings.workshop_id.clone()?;
             Some(WorkshopAddonNotFound {
                 name: addon.name,
                 pack_name: addon.pack_name,
+                workshop_id,
                 url,
                 steam_url,
             })
         })
         .collect())
 }
-
-

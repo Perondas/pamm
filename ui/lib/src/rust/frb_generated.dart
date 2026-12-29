@@ -2440,13 +2440,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   WorkshopAddonNotFound dco_decode_workshop_addon_not_found(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 4)
-      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    if (arr.length != 5)
+      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
     return WorkshopAddonNotFound(
       name: dco_decode_String(arr[0]),
       packName: dco_decode_String(arr[1]),
-      url: dco_decode_String(arr[2]),
-      steamUrl: dco_decode_String(arr[3]),
+      workshopId: dco_decode_String(arr[2]),
+      url: dco_decode_String(arr[3]),
+      steamUrl: dco_decode_String(arr[4]),
     );
   }
 
@@ -3194,11 +3195,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_name = sse_decode_String(deserializer);
     var var_packName = sse_decode_String(deserializer);
+    var var_workshopId = sse_decode_String(deserializer);
     var var_url = sse_decode_String(deserializer);
     var var_steamUrl = sse_decode_String(deserializer);
     return WorkshopAddonNotFound(
       name: var_name,
       packName: var_packName,
+      workshopId: var_workshopId,
       url: var_url,
       steamUrl: var_steamUrl,
     );
@@ -3902,6 +3905,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.name, serializer);
     sse_encode_String(self.packName, serializer);
+    sse_encode_String(self.workshopId, serializer);
     sse_encode_String(self.url, serializer);
     sse_encode_String(self.steamUrl, serializer);
   }

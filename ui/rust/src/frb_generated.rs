@@ -626,13 +626,13 @@ fn wire__crate__api__commands__linux_setup__linux_setup_info_impl(
             };
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api__repo_dir = <String>::sse_decode(&mut deserializer);
+            let api_repo_dir = <String>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| async move {
                 transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
                     (move || async move {
                         let output_ok =
-                            crate::api::commands::linux_setup::linux_setup_info(api__repo_dir)
+                            crate::api::commands::linux_setup::linux_setup_info(api_repo_dir)
                                 .await?;
                         std::result::Result::Ok(output_ok)
                     })()
@@ -957,15 +957,15 @@ fn wire__crate__api__commands__proton__proton_install_teamspeak_impl(
             };
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api__installer = <String>::sse_decode(&mut deserializer);
-            let api__silent = <bool>::sse_decode(&mut deserializer);
+            let api_installer = <String>::sse_decode(&mut deserializer);
+            let api_silent = <bool>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
                     (move || {
                         let output_ok = crate::api::commands::proton::proton_install_teamspeak(
-                            api__installer,
-                            api__silent,
+                            api_installer,
+                            api_silent,
                         )?;
                         std::result::Result::Ok(output_ok)
                     })(),
@@ -1064,13 +1064,13 @@ fn wire__crate__api__commands__proton__proton_open_explorer_impl(
             };
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api__path = <Option<String>>::sse_decode(&mut deserializer);
+            let api_path = <Option<String>>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
                     (move || {
                         let output_ok =
-                            crate::api::commands::proton::proton_open_explorer(api__path)?;
+                            crate::api::commands::proton::proton_open_explorer(api_path)?;
                         std::result::Result::Ok(output_ok)
                     })(),
                 )
@@ -2381,11 +2381,13 @@ impl SseDecode for crate::api::commands::pack_sync::workshop_addons::WorkshopAdd
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_name = <String>::sse_decode(deserializer);
         let mut var_packName = <String>::sse_decode(deserializer);
+        let mut var_workshopId = <String>::sse_decode(deserializer);
         let mut var_url = <String>::sse_decode(deserializer);
         let mut var_steamUrl = <String>::sse_decode(deserializer);
         return crate::api::commands::pack_sync::workshop_addons::WorkshopAddonNotFound {
             name: var_name,
             pack_name: var_packName,
+            workshop_id: var_workshopId,
             url: var_url,
             steam_url: var_steamUrl,
         };
@@ -3056,6 +3058,7 @@ impl flutter_rust_bridge::IntoDart
         [
             self.name.into_into_dart().into_dart(),
             self.pack_name.into_into_dart().into_dart(),
+            self.workshop_id.into_into_dart().into_dart(),
             self.url.into_into_dart().into_dart(),
             self.steam_url.into_into_dart().into_dart(),
         ]
@@ -3712,6 +3715,7 @@ impl SseEncode for crate::api::commands::pack_sync::workshop_addons::WorkshopAdd
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.name, serializer);
         <String>::sse_encode(self.pack_name, serializer);
+        <String>::sse_encode(self.workshop_id, serializer);
         <String>::sse_encode(self.url, serializer);
         <String>::sse_encode(self.steam_url, serializer);
     }

@@ -14,6 +14,7 @@ void main() {
             addon: WorkshopAddonNotFound(
               name: '@cba',
               packName: 'core',
+              workshopId: '450814997',
               url:
                   'https://steamcommunity.com/sharedfiles/filedetails/?id=450814997',
               steamUrl: 'steam://url/CommunityFilePage/450814997',

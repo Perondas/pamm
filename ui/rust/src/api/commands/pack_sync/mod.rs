@@ -4,7 +4,7 @@ pub mod get_diff;
 pub mod get_diffs_with_parents;
 pub mod index_pack;
 pub mod quick_check;
+pub mod subscribe_to_item;
 pub mod sync_pack;
 pub mod sync_pack_with_parents;
 pub mod workshop_addons;
-pub mod subscribe_to_item;
