@@ -1,7 +1,7 @@
 use crate::platform::steam::ARMA_APP_ID;
 use steamworks::{Client, PublishedFileId};
 
-pub(crate) async fn subscribe_to_item(id: u64) -> anyhow::Result<()> {
+pub async fn subscribe_to_item(id: u64) -> anyhow::Result<()> {
     let client = Client::init_app(ARMA_APP_ID)?;
 
     client

@@ -59,6 +59,16 @@ impl PackAddon {
         }
     }
 
+    /// The Steam workshop ID of the addon, if it is a workshop addon.
+    pub fn workshop_id(&self) -> Option<u64> {
+        match self.source() {
+            AddonSource::Repo => None,
+            AddonSource::Workshop { id } => {
+                Some(id.parse().expect("workshop_id should be a valid u64"))
+            }
+        }
+    }
+
     /// Like [`PackAddon::workshop_url`], but opens the page in the Steam client
     /// rather than the browser.
     pub fn workshop_steam_url(&self) -> Option<String> {
