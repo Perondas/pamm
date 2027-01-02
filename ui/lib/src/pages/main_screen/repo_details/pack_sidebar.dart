@@ -196,7 +196,7 @@ class _PackRow extends StatelessWidget {
                     const SizedBox(width: 8),
                     Tooltip(
                       message:
-                          'CDLC: ${info!.enabledCdlc.map((v) => v.toString().split('.').last).join(', ')}',
+                          'CDLC: ${info?.enabledCdlc.map((v) => v.toString().split('.').last).join(', ')}',
                       child: const Icon(Icons.warning_amber, size: 16),
                     ),
                   ],

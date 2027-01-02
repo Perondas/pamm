@@ -262,7 +262,7 @@ class PackDetails extends StatelessWidget {
                     const Icon(Icons.warning_amber, size: 16),
                     const SizedBox(width: 6),
                     Text(
-                      'CDLC: ${pack.info!.enabledCdlc.map((v) => v.toString().split('.').last).join(', ')}',
+                      'CDLC: ${pack.info?.enabledCdlc.map((v) => v.toString().split('.').last).join(', ')}',
                       style: muted,
                     ),
                   ],

@@ -207,7 +207,7 @@ class _RepoSelector extends StatelessWidget {
 
     return DropdownMenu<RepoStateManager>(
       // Reset the field when the selection or the repo list changes.
-      key: ValueKey((selected, repos)),
+      key: ValueKey((selected, selectedState?.repo.name, repos)),
       width: width,
       initialSelection: selected,
       enabled: repos.isNotEmpty,
