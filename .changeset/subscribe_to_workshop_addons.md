@@ -1,7 +1,6 @@
 ---
 cli: minor
 ui: minor
-lib: minor
 ---
 
 # Subscribe to missing workshop addons
