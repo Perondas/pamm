@@ -3,6 +3,19 @@
 Up to 6.1.3 the cli and ui were released together under a single `v<version>` tag. Versions that changed nothing for the
 cli are left out.
 
+## 6.4.0 (2027-01-02)
+
+### Features
+
+#### Subscribe to missing workshop addons
+
+pamm can now subscribe to the workshop addons of a pack that were not found, instead of only linking to them. In the UI
+there is a "Subscribe to all" button below the list of missing addons, the cli asks after a sync. Steam has to be
+running, and downloads the addons afterwards.
+
+The Steam API library is now shipped along with pamm. When using the cli from the `.tar.gz` or `.zip` archive, keep it in
+the same folder as `pamm_cli`.
+
 ## 6.3.0 (2026-12-28)
 
 ### Features

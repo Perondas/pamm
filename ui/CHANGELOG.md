@@ -3,6 +3,34 @@
 Up to 6.1.3 the cli and ui were released together under a single `v<version>` tag. The ui was added in 3.1.9. Versions
 that changed nothing for the ui are left out.
 
+## 6.4.0 (2027-01-02)
+
+### Features
+
+#### Subscribe to missing workshop addons
+
+pamm can now subscribe to the workshop addons of a pack that were not found, instead of only linking to them. In the UI
+there is a "Subscribe to all" button below the list of missing addons, the cli asks after a sync. Steam has to be
+running, and downloads the addons afterwards.
+
+The Steam API library is now shipped along with pamm. When using the cli from the `.tar.gz` or `.zip` archive, keep it in
+the same folder as `pamm_cli`.
+
+### Fixes
+
+#### Fixed null error
+
+Fixed a null error that occurred when trying to display the CDLC of a pack before it was fully loaded.
+
+#### Fixed repo name not showing on initial load
+
+Fixed an issue where when starting pamm ui, the repo name would show the path instead of the actual repo name.
+
+#### Reduced UI flashing on load
+
+Reduced the flashing of the UI when loading a repo by only updating the state if it has changed. This avoids unnecessary
+rebuilds and reduces the UI flashing on load.
+
 ## 6.3.0 (2026-12-28)
 
 ### Features
