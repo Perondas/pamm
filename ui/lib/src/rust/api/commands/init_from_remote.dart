@@ -31,7 +31,7 @@ class RepoConfig {
   int get hashCode =>
       name.hashCode ^
       description.hashCode ^
-      packs.hashCode ^
+      const DeepCollectionEquality().hash(packs) ^
       customization.hashCode;
 
   @override
@@ -41,7 +41,7 @@ class RepoConfig {
           runtimeType == other.runtimeType &&
           name == other.name &&
           description == other.description &&
-          packs == other.packs &&
+          const DeepCollectionEquality().equals(packs, other.packs) &&
           customization == other.customization;
 }
 

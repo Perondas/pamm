@@ -33,8 +33,8 @@ class PackInfo {
   @override
   int get hashCode =>
       description.hashCode ^
-      parents.hashCode ^
-      enabledCdlc.hashCode ^
+      const DeepCollectionEquality().hash(parents) ^
+      const DeepCollectionEquality().hash(enabledCdlc) ^
       hidden.hashCode;
 
   @override
@@ -43,7 +43,10 @@ class PackInfo {
       other is PackInfo &&
           runtimeType == other.runtimeType &&
           description == other.description &&
-          parents == other.parents &&
-          enabledCdlc == other.enabledCdlc &&
+          const DeepCollectionEquality().equals(parents, other.parents) &&
+          const DeepCollectionEquality().equals(
+            enabledCdlc,
+            other.enabledCdlc,
+          ) &&
           hidden == other.hidden;
 }

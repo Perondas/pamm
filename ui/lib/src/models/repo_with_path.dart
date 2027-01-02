@@ -7,4 +7,16 @@ class RepoWithPath {
   final String path;
 
   RepoWithPath(this.repo, this.settings, this.path);
+
+  @override
+  int get hashCode => repo.hashCode ^ settings.hashCode ^ path.hashCode;
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        other is RepoWithPath &&
+            repo == other.repo &&
+            settings == other.settings &&
+            path == other.path;
+  }
 }

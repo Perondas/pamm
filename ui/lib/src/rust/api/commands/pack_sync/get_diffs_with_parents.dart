@@ -41,7 +41,7 @@ class MultiDiffResult {
 
   @override
   int get hashCode =>
-      results.hashCode ^
+      const DeepCollectionEquality().hash(results) ^
       hasChanges.hashCode ^
       totalDlSize.hashCode ^
       totalSizeChange.hashCode ^
@@ -53,7 +53,7 @@ class MultiDiffResult {
       identical(this, other) ||
       other is MultiDiffResult &&
           runtimeType == other.runtimeType &&
-          results == other.results &&
+          const DeepCollectionEquality().equals(results, other.results) &&
           hasChanges == other.hasChanges &&
           totalDlSize == other.totalDlSize &&
           totalSizeChange == other.totalSizeChange &&

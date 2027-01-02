@@ -6,8 +6,6 @@
 import '../../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-/// `Ok(None)` on platforms that need no setup, so the Dart side can render
-/// nothing without special-casing an error.
 Future<LinuxSetupInfo?> linuxSetupInfo({required String repoDir}) => RustLib
     .instance
     .api
@@ -50,8 +48,8 @@ class LinuxSetupInfo {
       steamFlavour.hashCode ^
       armaInstallDir.hashCode ^
       launchOptions.hashCode ^
-      pressureVesselRoots.hashCode ^
-      flatpakRoots.hashCode ^
+      const DeepCollectionEquality().hash(pressureVesselRoots) ^
+      const DeepCollectionEquality().hash(flatpakRoots) ^
       flatpakOverrideCommand.hashCode;
 
   @override
@@ -62,8 +60,14 @@ class LinuxSetupInfo {
           steamFlavour == other.steamFlavour &&
           armaInstallDir == other.armaInstallDir &&
           launchOptions == other.launchOptions &&
-          pressureVesselRoots == other.pressureVesselRoots &&
-          flatpakRoots == other.flatpakRoots &&
+          const DeepCollectionEquality().equals(
+            pressureVesselRoots,
+            other.pressureVesselRoots,
+          ) &&
+          const DeepCollectionEquality().equals(
+            flatpakRoots,
+            other.flatpakRoots,
+          ) &&
           flatpakOverrideCommand == other.flatpakOverrideCommand;
 }
 

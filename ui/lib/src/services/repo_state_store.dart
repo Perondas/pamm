@@ -26,6 +26,7 @@ class RepoStateManager with ChangeNotifier {
       var repo = await loadRepo(repoPath: repoPath);
       var settings = await loadSettings(repoPath: repoPath);
       repoState = RepoWithPath(repo, settings, repoPath);
+      configLoadError = null;
       notifyListeners();
     } catch (e) {
       repoState = null;
@@ -40,6 +41,7 @@ class RepoStateManager with ChangeNotifier {
       var repo = await loadRepo(repoPath: repoPath);
       var settings = await loadSettings(repoPath: repoPath);
       repoState = RepoWithPath(repo, settings, repoPath);
+      configLoadError = null;
       notifyListeners();
     } catch (e) {
       repoState = null;
@@ -55,9 +57,14 @@ class RepoStateManager with ChangeNotifier {
     try {
       var repo = await syncConfig(repoPath: repoPath);
       isConfigUpToDate = true;
+      configUpdateError = null;
       var settings = await loadSettings(repoPath: repoPath);
-      repoState = RepoWithPath(repo, settings, repoPath);
-      notifyListeners();
+      var newState = RepoWithPath(repo, settings, repoPath);
+      // Only update the state if it has changed to avoid unnecessary rebuilds.
+      if (newState != repoState) {
+        repoState = newState;
+        notifyListeners();
+      }
     } catch (e) {
       configUpdateError =
           "Failed to check for config updates for repo at $repoPath: $e";

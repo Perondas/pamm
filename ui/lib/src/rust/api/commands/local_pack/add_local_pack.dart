@@ -38,7 +38,10 @@ class FlutterLocalPackConfig {
   });
 
   @override
-  int get hashCode => name.hashCode ^ parents.hashCode ^ enabledCdlc.hashCode;
+  int get hashCode =>
+      name.hashCode ^
+      const DeepCollectionEquality().hash(parents) ^
+      const DeepCollectionEquality().hash(enabledCdlc);
 
   @override
   bool operator ==(Object other) =>
@@ -46,6 +49,6 @@ class FlutterLocalPackConfig {
       other is FlutterLocalPackConfig &&
           runtimeType == other.runtimeType &&
           name == other.name &&
-          parents == other.parents &&
-          enabledCdlc == other.enabledCdlc;
+          const DeepCollectionEquality().equals(parents, other.parents) &&
+          const DeepCollectionEquality().equals(enabledCdlc, other.enabledCdlc);
 }

@@ -52,7 +52,7 @@ class DiffResult {
       changeCount.hashCode ^
       totalDlSize.hashCode ^
       totalSizeChange.hashCode ^
-      fileChanges.hashCode;
+      const DeepCollectionEquality().hash(fileChanges);
 
   @override
   bool operator ==(Object other) =>
@@ -65,5 +65,5 @@ class DiffResult {
           changeCount == other.changeCount &&
           totalDlSize == other.totalDlSize &&
           totalSizeChange == other.totalSizeChange &&
-          fileChanges == other.fileChanges;
+          const DeepCollectionEquality().equals(fileChanges, other.fileChanges);
 }

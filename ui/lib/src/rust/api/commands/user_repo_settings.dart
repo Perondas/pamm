@@ -21,7 +21,9 @@ class FlutterRepoUserSettings {
 
   @override
   int get hashCode =>
-      remote.hashCode ^ localPacks.hashCode ^ launchParams.hashCode;
+      remote.hashCode ^
+      const DeepCollectionEquality().hash(localPacks) ^
+      const DeepCollectionEquality().hash(launchParams);
 
   @override
   bool operator ==(Object other) =>
@@ -29,6 +31,9 @@ class FlutterRepoUserSettings {
       other is FlutterRepoUserSettings &&
           runtimeType == other.runtimeType &&
           remote == other.remote &&
-          localPacks == other.localPacks &&
-          launchParams == other.launchParams;
+          const DeepCollectionEquality().equals(localPacks, other.localPacks) &&
+          const DeepCollectionEquality().equals(
+            launchParams,
+            other.launchParams,
+          );
 }

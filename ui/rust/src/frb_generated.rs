@@ -626,13 +626,13 @@ fn wire__crate__api__commands__linux_setup__linux_setup_info_impl(
             };
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_repo_dir = <String>::sse_decode(&mut deserializer);
+            let api__repo_dir = <String>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| async move {
                 transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
                     (move || async move {
                         let output_ok =
-                            crate::api::commands::linux_setup::linux_setup_info(api_repo_dir)
+                            crate::api::commands::linux_setup::linux_setup_info(api__repo_dir)
                                 .await?;
                         std::result::Result::Ok(output_ok)
                     })()
@@ -957,15 +957,15 @@ fn wire__crate__api__commands__proton__proton_install_teamspeak_impl(
             };
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_installer = <String>::sse_decode(&mut deserializer);
-            let api_silent = <bool>::sse_decode(&mut deserializer);
+            let api__installer = <String>::sse_decode(&mut deserializer);
+            let api__silent = <bool>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
                     (move || {
                         let output_ok = crate::api::commands::proton::proton_install_teamspeak(
-                            api_installer,
-                            api_silent,
+                            api__installer,
+                            api__silent,
                         )?;
                         std::result::Result::Ok(output_ok)
                     })(),
@@ -1064,13 +1064,13 @@ fn wire__crate__api__commands__proton__proton_open_explorer_impl(
             };
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_path = <Option<String>>::sse_decode(&mut deserializer);
+            let api__path = <Option<String>>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
                     (move || {
                         let output_ok =
-                            crate::api::commands::proton::proton_open_explorer(api_path)?;
+                            crate::api::commands::proton::proton_open_explorer(api__path)?;
                         std::result::Result::Ok(output_ok)
                     })(),
                 )
